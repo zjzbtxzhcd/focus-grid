@@ -57,6 +57,12 @@ body::before, body::after, .shell header, .focus .status-line, .focus-detail,
 #focus .clock-set { position: relative; display: flex; align-items: center; gap: 7px; flex: none; padding: 0 }
 #focus #indicator {display:grid; width:34px; height:34px; color:var(--accent); background:none; place-items:center}
 #focus #indicator:hover {background:var(--soft)}
+#focus #round-button {gap:2px; min-height:32px; padding:0 1px}
+#focus #round-button svg {width:11px; height:11px}
+.folded #focus {gap:4px}
+.folded #focus::before {width:26px}
+.folded #focus .clock-set {gap:4px}
+.folded #focus #round-button {gap:0; padding:0}
 #clock.long {font-size:16px}
 #layout-form #paste {width:100%; margin-top:13px; color:var(--ink)}
 #layout-form .paste-info {font-size:12px; color:var(--muted); margin-top:6px}
@@ -64,7 +70,7 @@ body::before, body::after, .shell header, .focus .status-line, .focus-detail,
 #task-form .dialog-actions {margin:12px 0 0}
 #task-form .field input,#task-form .field select {padding:8px}
 #task-form #dictate {height:38px; background:var(--soft); color:var(--accent)}
-input[type=text],input:not([type]),textarea {-webkit-user-select:text;user-select:text}
+input[type=text],input[type=number],input:not([type]),textarea {-webkit-user-select:text;user-select:text}
 #clock {
   font: 600 19px/1 "Helvetica Neue", sans-serif;
   font-variant-numeric: tabular-nums;
@@ -82,6 +88,7 @@ input[type=text],input:not([type]),textarea {-webkit-user-select:text;user-selec
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+.folded #focus:has(#clock.long) #focus-title {font-size:12px}
 #focus[data-mode=finished] #clock { color: var(--accent) }
 #actions:not([hidden]) { display: flex; padding: 0; gap: 3px }
 #focus button {
@@ -165,7 +172,7 @@ $("indicator").setAttribute("data-mini","");
 $("dictate").hidden=false;
 $("dictate").onclick=()=>send("systemInput");
 document.addEventListener("focusin",event=>{
-  if(event.target.matches('input[type=text],input:not([type]),textarea'))send("focusText");
+  if(event.target.matches('input[type=text],input[type=number],input:not([type]),textarea'))send("focusText");
 });
 const board = $("board-title").closest("section");
 board.classList.add("board");
@@ -190,17 +197,22 @@ function fold(compact) {
   send(compact?"fold":"expand");
 }
 $("fold").onclick=()=>fold(!document.body.classList.contains("folded"));
+$("round-button").addEventListener("click",()=>{
+  if(!document.body.classList.contains("folded"))return;
+  fold(false);
+  roundDialog.addEventListener("close",()=>fold(true),{once:true});
+},true);
 $("focus-title").onclick=$("fold").onclick;
 $("quit").onclick=()=>send("quit");
 $("layout-title").textContent="布局与导入";
 document.querySelector("#layout-form .dialog-actions").insertAdjacentHTML("beforebegin",
   '<button id="paste" type="button" class="secondary">从完整版导入看板</button>'+
-  '<p class="paste-info">先在完整版点击「复制看板」。导入会替换这里的任务、布局和计时。</p>');
+  '<p class="paste-info">先在完整版点击「复制看板」。导入会替换这里的任务、布局、计时和默认时长。</p>');
 $("paste").onclick=()=>send("paste");
 function importBoard(text) {
   try {
     const data=normalize(JSON.parse(text));
-    if(confirm("用复制的看板替换悬浮窗的任务、布局和计时？")) {
+    if(confirm("用复制的看板替换悬浮窗的任务、布局、计时和默认时长？")) {
       update(current=>Object.assign(current,data));
       $("layout").close();
     }

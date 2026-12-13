@@ -55,6 +55,9 @@ h1 {font-size:21px; font-weight:650; letter-spacing:.02em}
   border:1px solid var(--line); border-radius:30px; box-shadow:var(--inset);
 }
 .clock-set {gap:clamp(18px,3vw,52px)}
+#focus #round-button {display:inline-flex; align-items:center; gap:7px; width:auto; height:auto; color:var(--ink); border-radius:10px; transition:color .18s}
+#focus #round-button svg {width:16px; height:16px; color:var(--muted)}
+#focus #round-button:hover,#focus #round-button:hover svg {color:var(--accent)}
 .clock {font:400 clamp(72px,7.3vw,116px)/1 var(--sans); font-variant-numeric:tabular-nums; letter-spacing:-.043em; white-space:nowrap}
 .orb {position:relative; flex:none; width:clamp(132px,min(13vw,20vh),212px); aspect-ratio:1; display:grid; place-items:center; color:var(--accent)}
 .orb::before,.meter {position:absolute; inset:0; border-radius:50%; content:""; background:repeating-conic-gradient(currentColor 0 .62deg,transparent .62deg 3.6deg); -webkit-mask:radial-gradient(circle closest-side,transparent 90%,black 91% 99%,transparent);opacity:.22}
@@ -164,6 +167,24 @@ input,textarea {user-select:text; -webkit-user-select:text}
 .plan-options {font-size:12px; color:var(--muted); margin-top:8px}
 .plan-options label {display:flex; gap:5px; align-items:center; color:var(--ink); cursor:pointer}
 #use-plan {margin:0; accent-color:var(--accent)}
+#round-settings {width:min(394px,calc(100vw - 24px))}
+#round-form {padding:20px}
+#round-form .dialog-head {margin:0 0 14px}
+#round-form .dialog-actions {margin:18px 0 0}
+.minute-stepper {display:flex; align-items:center; justify-content:space-between; padding:6px 12px; border:1px solid var(--line); background:var(--bg); border-radius:16px}
+.minute-stepper:has(input:focus-visible) {border-color:var(--rim); box-shadow:0 0 0 3px var(--soft)}
+#round-minutes:focus-visible {outline:none}
+#round-minutes::selection {background:var(--rim)}
+.minute-stepper label {display:flex; align-items:baseline; gap:6px; color:var(--muted); font-size:13px}
+#round-minutes {appearance:textfield; -moz-appearance:textfield; width:4.3ch; padding:0; border:0; background:transparent; color:var(--ink); font:550 38px/1.35 var(--sans); text-align:center; font-variant-numeric:tabular-nums}
+#round-minutes::-webkit-inner-spin-button,#round-minutes::-webkit-outer-spin-button {-webkit-appearance:none; margin:0}
+.minute-stepper button {border-radius:50%; width:34px; height:34px; background:var(--glass); font-size:21px}
+#round-presets {display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin:12px 0}
+#round-presets button {padding:0 4px; font-size:13px; font-variant-numeric:tabular-nums}
+#round-presets button[aria-pressed=true] {background:var(--soft); color:var(--accent); border-color:var(--rim)}
+#scope-row {display:flex; align-items:center; justify-content:space-between; margin:14px 0 8px}
+#round-scope {width:auto; font-size:13px; padding:6px 8px}
+#round-hint {font-size:12px; line-height:1.6}
 .clock.long {font-size:clamp(44px,4.85vw,84px)}
 @media(max-width:480px) {
   #task-form {padding:15px}
@@ -313,7 +334,10 @@ input,textarea {user-select:text; -webkit-user-select:text}
   </g>
 </svg>
     </button>
-  <output id="clock" class="clock" role="timer" aria-live="off">25:00</output>
+  <button id="round-button" type="button" aria-haspopup="dialog" aria-controls="round-settings" title="调整倒计时时长">
+    <span id="clock" class="clock" role="timer" aria-live="off">25:00</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+  </button>
   </div>
   <div class="focus-copy" role="status"><div class="status-line"><span class="led"></span><span id="status">准备就绪</span></div><h2 class="focus-title" id="focus-title">选择一项待办</h2><p class="focus-detail" id="detail">点击下方任务，开始 25 分钟专注。</p></div>
   <div class="actions" id="actions" hidden><button class="focus-ctl" id="toggle"></button><button class="focus-ctl square" aria-label="结束本轮" title="结束本轮" id="stop"><span data-icon="stop"></span></button></div>
@@ -322,6 +346,30 @@ input,textarea {user-select:text; -webkit-user-select:text}
 <div class="board-scroll"><div id="grid" class="grid"></div></div></section>
 </main>
 </div>
+<dialog id="round-settings" aria-labelledby="round-title"><form id="round-form">
+  <div class="dialog-head">
+    <h2 id="round-title">倒计时时长</h2>
+    <button type="button" class="icon-btn" data-close aria-label="关闭"><span data-icon="close"></span></button>
+  </div>
+  <div class="minute-stepper">
+    <button type="button" id="round-less" aria-label="减少 1 分钟">−</button>
+    <label><input id="round-minutes" type="number" inputmode="numeric" min="1" max="2880" step="1" required aria-label="倒计时分钟数" aria-describedby="round-hint">分钟</label>
+    <button type="button" id="round-more" aria-label="增加 1 分钟">+</button>
+  </div>
+  <div id="round-presets"></div>
+  <label class="field" id="scope-row">应用范围
+    <select id="round-scope">
+      <option value="both">本轮和默认时长</option>
+      <option value="current">仅本轮</option>
+      <option value="default">仅默认时长</option>
+    </select>
+  </label>
+  <p id="round-hint" class="hint"></p>
+  <div class="dialog-actions">
+    <button class="secondary" type="button" data-close>取消</button>
+    <button class="primary" type="submit" id="round-save">保存</button>
+  </div>
+</form></dialog>
 <dialog id="editor" aria-labelledby="editor-title"><form id="task-form">
 <div class="dialog-head"><h2 id="editor-title">编辑任务</h2><button type="button" class="icon-btn" data-close aria-label="关闭"><span data-icon="close"></span></button></div>
 <div class="fields">
@@ -399,7 +447,12 @@ $("indicator").onclick=()=>{
   try {localStorage.setItem(indicatorKey,next)} catch {}
 };
 const KEY = "focus-grid.v1";
-const SESSION = 25 * 60 * 1000;
+const STANDARD_MINUTES=25, MINUTE=60000;
+const roundMinutes=$("round-minutes"), roundScope=$("round-scope"), roundDialog=$("round-settings");
+const MAX_MINUTES=Number(roundMinutes.max);
+const validMinutes=n=>Number.isInteger(n) && n>=1 && n<=MAX_MINUTES;
+// Timers saved before duration was recorded always used 25 minutes.
+const timerDuration=timer=>timer.duration??STANDARD_MINUTES*MINUTE;
 const markerColors = new Set(Array.from($("task-color").options, option => option.value));
 const glyphs = {
   theme:'<path d="M12 3a9 9 0 0 0 0 18h1.5a2 2 0 0 0 1.5-3.3c-1.4-1.8-.6-3.7 1.4-3.7H18c2 0 3-1.7 3-3.6C21 6.2 16.7 3 12 3Z"/><path d="M7 11h.1M10 7.5h.1M15 8h.1" stroke-width="3"/>',
@@ -434,14 +487,13 @@ function initialState() {
     ["整理工作资料",25,"不重要不紧急"], ["准备例会提纲",50,"重要且紧急"],
     ["设计产品封面",120,"重要不紧急"], ["复盘今日进度",25,"重要不紧急"]
   ].map(([name,minutes,priority,color=""])=>({name,time:durationLabel(minutes),minutes,priority,color}));
-  return {rows:3,cols:3,tasks,timer:null};
+  return {rows:3,cols:3,tasks,timer:null,roundMinutes:STANDARD_MINUTES};
 }
 const dimension = n => Number.isInteger(n) && n>=1 && n<=16;
 function markerColor(value) {
   const color = typeof value === "string" ? value.toLowerCase() : "";
   return markerColors.has(color) ? color : "";
 }
-const MAX_MINUTES=2880;
 function durationLabel(minutes) {
   const parts=[];
   if(minutes>=1440) parts.push(Math.floor(minutes/1440)+" 天");
@@ -461,16 +513,17 @@ function normalize(raw) {
     };
   });
   let timer=raw.timer;
-  const duration=timer?.duration??SESSION;
+  const duration=timer && timerDuration(timer);
   if(!timer || !Number.isInteger(timer.index) || !tasks[timer.index] ||
      !(timer.endAt===null || Number.isFinite(timer.endAt)) ||
-     !Number.isInteger(duration) || duration<SESSION || duration>MAX_MINUTES*60000 ||
+     !Number.isInteger(duration) || !validMinutes(duration/MINUTE) ||
      !Number.isFinite(timer.remaining) || timer.remaining<0 || timer.remaining>duration) timer=null;
-  return {rows:raw.rows,cols:raw.cols,tasks,timer};
+  return {rows:raw.rows,cols:raw.cols,tasks,timer,
+    roundMinutes:validMinutes(raw.roundMinutes)?raw.roundMinutes:STANDARD_MINUTES};
 }
 function newRound(data,index){
   const task=data.tasks[index];
-  const duration=task.usePlan ? task.minutes*60000 : SESSION;
+  const duration=(task.usePlan?task.minutes:data.roundMinutes)*MINUTE;
   data.timer={index,duration,endAt:Date.now()+duration,remaining:duration};
 }
 function warning(message) { $("warning").textContent=message; $("warning").hidden=false; }
@@ -485,13 +538,14 @@ function update(change) {
   if(storageOK) {
     try { const stored=localStorage.getItem(KEY); if(stored) state=normalize(JSON.parse(stored)); } catch { /* retain in-memory state */ }
   }
-  change(state);
+  if(change(state)===false)return false;
   try { localStorage.setItem(KEY,JSON.stringify(state)); storageOK=true; }
   catch { storageOK=false; warning("本窗口可以继续使用。浏览器无法保存更改，关闭后可能丢失。"); }
   render();
+  return true;
 }
 function remaining(timer) {
-  return timer.endAt===null?timer.remaining:Math.max(0,Math.min(timer.duration??SESSION,timer.endAt-Date.now()));
+  return timer.endAt===null?timer.remaining:Math.max(0,Math.min(timerDuration(timer),timer.endAt-Date.now()));
 }
 function mode() { return !state.timer?"idle":remaining(state.timer)===0?"finished":state.timer.endAt===null?"paused":"running"; }
 function paintGrid() {
@@ -521,7 +575,8 @@ function paintGrid() {
     }
     meta.append(element("span","",task.priority||"待办"));
     const title=element("span","card-title",task.name);
-    start.title=[task.name,task.time,task.priority].filter(Boolean).join(" · ");
+    const round=active?timerDuration(state.timer)/MINUTE:task.usePlan?task.minutes:state.roundMinutes;
+    start.title=[task.name,"倒计时 "+durationLabel(round),task.time&&"计划 "+task.time,task.priority].filter(Boolean).join(" · ");
     const foot=element("span","card-foot"),time=element("span","card-time");
     time.append(iconEl("time"),element("span","",task.time||"时间待定"));
     const play=element("span","play-dot");play.append(iconEl(active && mode()==="running"?"timer":"play"));
@@ -552,7 +607,8 @@ function chime() {
   }
 }
 function paintTimer(force=false) {
-  const timer=state.timer, current=mode(),ms=timer?remaining(timer):SESSION;
+  const timer=state.timer, current=mode(),duration=timer?timerDuration(timer):state.roundMinutes*MINUTE;
+  const ms=timer?remaining(timer):duration;
   const sec=Math.ceil(ms/1000);
   if(!force && current===lastMode && sec===lastSecond)return;
   lastSecond=sec;
@@ -560,9 +616,10 @@ function paintTimer(force=false) {
   const hours=Math.floor(sec/3600);
   const stamp=(hours?twoDigits(hours)+":":"")+twoDigits(Math.floor(sec/60)%60)+":"+twoDigits(sec%60);
   $("clock").textContent=stamp;
+  $("round-button").setAttribute("aria-label",stamp+"，调整倒计时时长");
   $("clock").classList.toggle("long",hours>0);
   document.title=timer?stamp+" · "+state.tasks[timer.index].name+" · 专注格子":"专注格子";
-  const ratio=ms/(timer?.duration??SESSION);
+  const ratio=ms/duration;
   $("focus").style.setProperty("--drop",90*(1-ratio)+"%");
   $("focus").style.setProperty("--amount",100*ratio+"%");
   if(!force && current===lastMode)return;
@@ -573,8 +630,8 @@ function paintTimer(force=false) {
   $("focus-title").textContent=task?task.name:"选择一项待办";
   $("focus-title").title=task?.name||"";
   $("detail").textContent = task
-    ? [task.time, task.priority].filter(Boolean).join("  ·  ")
-    : "点击任务，开始 25 分钟专注";
+    ? ["本轮 "+durationLabel(duration/MINUTE),task.time&&task.minutes!==duration/MINUTE?"计划 "+task.time:"",task.priority].filter(Boolean).join("  ·  ")
+    : "每轮 "+durationLabel(state.roundMinutes)+" · 点击数字调整";
   $("actions").hidden=!timer;
   $("toggle").title=current==="running"?"暂停":current==="finished"?"再来一轮":"继续";
   $("toggle").innerHTML=icon(current==="running"?"pause":"play");
@@ -616,6 +673,70 @@ $("toggle").addEventListener("click",()=>{
   });
 });
 $("stop").addEventListener("click",()=>{update(data=>{data.timer=null;});$("layout-button").focus();});
+let editingTimer;
+function previewRound(){
+  const n=roundMinutes.valueAsNumber;
+  roundMinutes.setCustomValidity(validMinutes(n)?"":"请输入 1 到 "+MAX_MINUTES+" 之间的整数分钟数。");
+  $("round-less").disabled=n<=1;
+  $("round-more").disabled=n>=MAX_MINUTES;
+  for(const btn of $("round-presets").children)btn.setAttribute("aria-pressed",Number(btn.value)===n);
+  const applyNow=roundScope.value!=="default";
+  $("round-hint").textContent=applyNow
+    ? "调整本轮会保留已用时间，暂停状态不变。"
+    : "适用于新一轮专注。勾选「按计划倒计时」的任务仍按计划计时。";
+  $("round-save").textContent=applyNow?"应用":"保存默认时长";
+}
+function chooseRound(n){
+  roundMinutes.value=n;
+  previewRound();
+}
+for(const n of [5,15,STANDARD_MINUTES,30,45,60]){
+  const button=element("button","secondary",n+(n===STANDARD_MINUTES?" · 标准":" 分钟"));
+  button.type="button";
+  button.value=n;
+  button.onclick=()=>chooseRound(n);
+  $("round-presets").append(button);
+}
+roundMinutes.oninput=previewRound;
+$("round-less").onclick=()=>{roundMinutes.stepDown();previewRound();};
+$("round-more").onclick=()=>{roundMinutes.stepUp();previewRound();};
+roundScope.onchange=previewRound;
+$("round-button").onclick=()=>{
+  editingTimer=state.timer && remaining(state.timer)>0?state.timer:null;
+  $("scope-row").hidden=!editingTimer;
+  const n=editingTimer?timerDuration(editingTimer)/MINUTE:state.roundMinutes;
+  const separate=editingTimer && (state.tasks[editingTimer.index].usePlan || n!==state.roundMinutes);
+  roundScope.value=!editingTimer?"default":separate?"current":"both";
+  chooseRound(n);
+  roundDialog.showModal();
+  roundMinutes.focus({preventScroll:true});
+  roundMinutes.select();
+};
+$("round-form").onsubmit=e=>{
+  e.preventDefault();
+  const n=roundMinutes.valueAsNumber, scope=roundScope.value;
+  if(!validMinutes(n))return;
+  const saved=update(data=>{
+    if(scope!=="default"){
+      const t=data.timer;
+      if(!t || !remaining(t) || JSON.stringify(t)!==JSON.stringify(editingTimer)){
+        $("round-hint").textContent="这一轮已结束或有变动，请重新打开设置。";
+        return false;
+      }
+      const duration=n*MINUTE;
+      let left=remaining(t)+duration-timerDuration(t);
+      if(left<=0){
+        if(!confirm("已用时间达到或超过新时长。要从 "+durationLabel(n)+" 重新计时吗？"))return false;
+        left=duration;
+      }
+      t.duration=duration;
+      t.remaining=left;
+      if(t.endAt!==null)t.endAt=Date.now()+left;
+    }
+    if(scope!=="current")data.roundMinutes=n;
+  });
+  if(saved)roundDialog.close();
+};
 let editIndex=0, legacyTime=null;
 const slider=$("task-time");
 const priority=$("task-priority");
