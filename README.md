@@ -9,11 +9,20 @@
 | 系统 | 下载 | 使用方法 |
 | --- | --- | --- |
 | Windows 10 / 11 | [FocusGrid.cmd](https://github.com/zjzbtxzhcd/focus-grid/releases/latest/download/FocusGrid.cmd) | 保存到桌面，双击打开。 |
-| macOS | [FocusGrid-macOS.zip](https://github.com/zjzbtxzhcd/focus-grid/releases/latest/download/FocusGrid-macOS.zip) | 解压，将 `FocusGrid.command` 放到桌面，双击打开。 |
+| macOS 13+ 悬浮窗 | [FocusWidget-macOS.zip](https://github.com/zjzbtxzhcd/focus-grid/releases/latest/download/FocusWidget-macOS.zip) | 解压后双击「专注悬浮窗.app」。 |
+| macOS 完整版 | [FocusGrid-macOS.zip](https://github.com/zjzbtxzhcd/focus-grid/releases/latest/download/FocusGrid-macOS.zip) | 解压，将 `FocusGrid.command` 放到桌面，双击打开。 |
 
 也可以从仓库的 [`dist/`](dist) 目录选择文件，点击 **Download raw file** 下载。
 
-两个启动文件都内含完整页面，可以离线使用。Windows 优先用 Edge，macOS 优先用 Chrome，以独立窗口显示看板。如果电脑上只有默认浏览器，启动器会在其中打开页面。
+Windows 和 macOS 完整版的启动文件都内含完整页面，可以离线使用。Windows 优先用 Edge，macOS 优先用 Chrome，以独立窗口显示看板。如果电脑上只有默认浏览器，启动器会在其中打开页面。
+
+## Mac 悬浮窗
+
+拖动左端的六个点移动计时条。点任务名或格子按钮展开，选任务后自动收起。展开时可调整透明度，点右上角 × 退出。悬浮窗显示下层窗口或桌面，悬浮条本身会接收鼠标点击。
+
+完整版和悬浮窗分别在本机保存数据。迁移时，用新版完整版在原浏览器打开，点「复制看板」，再到悬浮窗展开点「粘贴看板」，确认后替换悬浮窗的任务及计时。复制的内容包含任务文字和计划时间。
+
+悬浮窗使用本地签名，未经 Apple 公证。也可在装有 Xcode 命令行工具的 Mac 上运行 `bash scripts/widget.sh`，从源码构建双架构应用。
 
 ## 怎么用
 

@@ -168,7 +168,7 @@ form { padding: 23px }
 </head>
 <body>
 <div class="shell">
-<header><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><h1>专注格子</h1></div><time class="date" id="date"></time></header>
+<header><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><h1>专注格子</h1></div><button class="secondary" id="copy-board">复制看板</button><time class="date" id="date"></time></header>
 <div id="warning" class="storage-warning" role="alert" hidden></div>
 <main>
 <section class="focus" id="focus" aria-label="专注计时器">
@@ -341,6 +341,7 @@ function paintTimer(force=false) {
   $("focus-title").textContent=task?task.name:"选择一项待办";
   $("detail").textContent=({idle:"点击下方任务，开始 25 分钟专注。",running:"点击其他任务，即可切换并重新计时。",paused:"可以继续这一轮，或点击其他任务。",finished:"25 分钟已到。可以休息一下，或再选一项待办。"})[current];
   $("actions").hidden=!timer;
+  $("toggle").title=current==="running"?"暂停":current==="finished"?"再来一轮":"继续";
   $("toggle").innerHTML=icon(current==="running"?"pause":"play");
   $("toggle").append(document.createTextNode(current==="running"?"暂停":current==="finished"?"再来一轮":"继续"));
   if(current==="finished" && lastMode==="running" && lastFinished!==timer.endAt) {lastFinished=timer.endAt;chime();}
@@ -415,6 +416,13 @@ window.addEventListener("storage",event=>{
   try {state=event.newValue?normalize(JSON.parse(event.newValue)):initialState();render();}catch{/* ignore malformed external writes */}
 });
 function paintDate(){const now=new Date();$("date").textContent=new Intl.DateTimeFormat("zh-CN",{month:"long",day:"numeric",weekday:"long"}).format(now);}
+$("copy-board").onclick=async()=>{
+  try {
+    await navigator.clipboard.writeText(JSON.stringify(state));
+    $("copy-board").textContent="已复制";
+    setTimeout(()=>$("copy-board").textContent="复制看板",1800);
+  } catch { warning("复制失败，请允许浏览器访问剪贴板。"); }
+};
 paintDate();render();
 setInterval(()=>paintTimer(),250);setInterval(paintDate,60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){paintTimer();paintDate();}});

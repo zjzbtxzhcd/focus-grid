@@ -1,0 +1,73 @@
+<style>
+html, body {background:transparent; overflow:hidden; min-height:0; margin:0; user-select:none}
+body::before, header, .focus-copy .status-line, .focus-detail, .clock-label, .vessel, #copy-board {display:none}
+.shell {padding:0; height:100vh; border-radius:21px; background:rgb(255 255 255 / var(--glass-alpha,.54)); box-shadow:inset 0 0 0 1px #fff6; overflow:hidden}
+.focus {display:flex; height:44px; min-height:0; padding:0 8px 0 0; gap:7px; background:none; border:0; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none}
+.focus::before {content:"⠿"; text-align:center; width:26px; color:#555; flex:none}
+.clock {font:600 19px/1 "Helvetica Neue",sans-serif; font-variant-numeric:tabular-nums; margin:0; letter-spacing:0}
+.focus-copy {flex:1; padding:0; border:0; cursor:pointer}
+.focus-title {display:block; font:500 13px/32px "PingFang SC",sans-serif; margin:0; white-space:nowrap; text-overflow:ellipsis}
+.actions:not([hidden]) {padding:0; gap:3px}
+.focus-ctl, .focus-ctl.square, #fold, #quit {font-size:0; min-height:26px; width:26px; height:26px; padding:0; gap:0; border:0; border-radius:50%; background:#fff4}
+.focus-ctl svg, #fold svg {width:16px; height:16px}
+#fold, #quit {display:grid; place-items:center; font-size:18px}
+#fold:hover, #quit:hover,.focus-ctl:hover {background:#fffa}
+body.folded .board,body.folded #stop {display:none}
+body.folded:not(:hover) .shell {opacity:.8}
+body.folded #clock,body.folded .focus-title {text-shadow:0 0 3px #fffa}
+.board {padding:0 12px 10px}
+.board-head {margin:0 0 9px; gap:8px}
+.board-head h2 {font-size:14px}
+.board-head button {font-size:12px; padding:4px 9px; min-height:28px}
+.board-scroll {height:calc(100vh - 92px); overflow:auto; margin:0; padding:0}
+.grid {gap:7px}
+.card,.blank {border-radius:14px; background:#ffffff75}
+.card-start,.blank,.compact .card-start {min-height:110px; padding:10px}
+.card-title,.compact .card-title {font-size:15px; margin:5px 0 10px}
+.card .edit {top:4px;right:3px}
+.card-time,.card-meta {font-size:11px}
+#opacity {width:80px; accent-color:#333; vertical-align:middle}
+.tools {display:flex; align-items:center; gap:8px; font-size:12px}
+dialog {max-height:calc(100vh - 10px)}
+form {padding:16px}
+.fields {gap:8px}
+.dialog-head,.dialog-actions {margin:8px 0}
+.storage-warning {position:absolute;top:45px;z-index:5;background:white}
+</style>
+<script>
+const send = command => window.webkit.messageHandlers.widget.postMessage(command);
+const board = document.querySelector('[aria-labelledby="board-title"]');
+board.classList.add("board");
+$("focus").insertAdjacentHTML("beforeend",'<button id="fold"></button><button id="quit" title="退出悬浮窗">×</button>');
+$("layout-button").insertAdjacentHTML("beforebegin",'<div class="tools"><button id="paste" class="secondary">粘贴看板</button><label>透明度 <input type="range" id="opacity" min="15" max="90"></label></div>');
+$("opacity").value=localStorage.getItem("transparency")||46;
+function applyOpacity(){
+  document.documentElement.style.setProperty("--glass-alpha",1-$("opacity").value/100);
+}
+applyOpacity();
+$("opacity").oninput=()=>{applyOpacity();localStorage.setItem("transparency",$("opacity").value)};
+function fold(compact) {
+  document.body.classList.toggle("folded",compact);
+  $("fold").innerHTML=compact?icon("grid"):"−";
+  $("fold").title=compact?"展开任务":"收起看板";
+  $("fold").setAttribute("aria-label",$("fold").title);
+  send(compact?"fold":"expand");
+}
+$("fold").onclick=()=>fold(!document.body.classList.contains("folded"));
+$("focus-title").onclick=$("fold").onclick;
+$("quit").onclick=()=>send("quit");
+$("paste").onclick=()=>send("paste");
+function importBoard(text) {
+  try {
+    const data=normalize(JSON.parse(text));
+    if(confirm("用复制的看板替换悬浮窗的任务和计时？"))update(current=>Object.assign(current,data));
+  } catch {warning("先在完整版点「复制看板」，再点「粘贴看板」。");setTimeout(()=>$("warning").hidden=true,3500)}
+}
+$("grid").addEventListener("click",event=>{if(event.target.closest("[data-start]"))fold(true)});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&!document.querySelector("dialog[open]"))fold(true);
+  if(e.metaKey && e.key==="q")send("quit");
+});
+fold(true);
+</script>
+</body></html>

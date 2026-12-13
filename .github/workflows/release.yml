@@ -37,4 +37,4 @@ jobs:
       - name: Publish the standalone downloads
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/FocusGrid.cmd dist/FocusGrid-macOS.zip --verify-tag --title "专注格子 $GITHUB_REF_NAME" --notes 'Windows 下载 .cmd 到桌面后双击。macOS 下载 ZIP，解压后双击 FocusGrid.command。'
+        run: gh release create "$GITHUB_REF_NAME" dist/FocusGrid.cmd dist/FocusGrid-macOS.zip dist/FocusWidget-macOS.zip --verify-tag --title "专注格子 $GITHUB_REF_NAME" --notes 'Windows 下载 .cmd 到桌面后双击。Mac 透明悬浮窗下载 FocusWidget-macOS.zip。macOS 完整版下载 FocusGrid-macOS.zip，解压后双击 FocusGrid.command。'
