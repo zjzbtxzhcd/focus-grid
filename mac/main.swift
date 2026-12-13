@@ -6,7 +6,16 @@ final class Panel: NSPanel {
     override var canBecomeMain: Bool { true }
 }
 
+final class WidgetView: WKWebView {
+    // Accept one-click task changes while another app is in front.
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
+
 final class Grip: NSView {
+    override func resetCursorRects() {
+        addCursorRect(bounds, cursor: .openHand)
+    }
+
     override func mouseDown(with event: NSEvent) {
         guard let panel = window, let widget = NSApp.delegate as? Widget else { return }
         panel.performDrag(with: event)
@@ -40,7 +49,7 @@ final class Widget: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKU
         let config = WKWebViewConfiguration()
         config.userContentController.add(self, name: "widget")
         let content = panel.contentView!
-        web = WKWebView(frame: content.bounds, configuration: config)
+        web = WidgetView(frame: content.bounds, configuration: config)
         web.setValue(false, forKey: "drawsBackground")
         web.underPageBackgroundColor = .clear
         web.autoresizingMask = [.width,.height]
@@ -56,14 +65,23 @@ final class Widget: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKU
         NSApp.activate(ignoringOtherApps: true)
     }
 
-    func resize() {
+    func resize(animated: Bool = false) {
         let screen = NSScreen.screens.first { $0.frame.insetBy(dx: -1, dy: -1).contains(anchor) } ?? NSScreen.main!
         let area = screen.visibleFrame
         let size = NSSize(width: min(compact ? 318 : 570, area.width),
                           height: min(compact ? 44 : 460, area.height))
         let right = min(area.maxX, max(area.minX + size.width, anchor.x))
         let top = min(area.maxY, max(area.minY + size.height, anchor.y))
-        panel.setFrame(NSRect(x: right-size.width, y: top-size.height, width: size.width, height: size.height), display: true)
+        let frame = NSRect(x: right-size.width, y: top-size.height, width: size.width, height: size.height)
+        guard animated, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else {
+            panel.setFrame(frame, display: true)
+            return
+        }
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = compact ? 0.18 : 0.26
+            context.timingFunction = CAMediaTimingFunction(controlPoints: 0.22, 0.85, 0.24, 1)
+            panel.animator().setFrame(frame, display: true)
+        }
     }
 
     func applicationDidChangeScreenParameters(_ notification: Notification) { resize() }
@@ -72,11 +90,12 @@ final class Widget: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKU
         guard message.frameInfo.isMainFrame, let command = message.body as? String else { return }
         switch command {
         case "expand", "fold":
+            guard compact != (command == "fold") else { return }
             if compact {
                 anchor = NSPoint(x: panel.frame.maxX, y: panel.frame.maxY)
             }
             compact = command == "fold"
-            resize()
+            resize(animated: true)
         case "paste":
             if let json = NSPasteboard.general.string(forType: .string), json.utf8.count < 500000 {
                 web.callAsyncJavaScript("importBoard(text)", arguments: ["text":json], in: nil, in: .page)

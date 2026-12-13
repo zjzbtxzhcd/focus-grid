@@ -1,56 +1,196 @@
 <style>
-html, body {background:transparent; overflow:hidden; min-height:0; margin:0; user-select:none}
-body::before, header, .focus-copy .status-line, .focus-detail, .clock-label, .vessel, #copy-board {display:none}
-.shell {padding:0; height:100vh; border-radius:21px; background:rgb(255 255 255 / var(--glass-alpha,.54)); box-shadow:inset 0 0 0 1px #fff6; overflow:hidden}
-.focus {display:flex; height:44px; min-height:0; padding:0 8px 0 0; gap:7px; background:none; border:0; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none}
-.focus::before {content:"⠿"; text-align:center; width:26px; color:#555; flex:none}
-.clock {font:600 19px/1 "Helvetica Neue",sans-serif; font-variant-numeric:tabular-nums; margin:0; letter-spacing:0}
-.focus-copy {flex:1; padding:0; border:0; cursor:pointer}
-.focus-title {display:block; font:500 13px/32px "PingFang SC",sans-serif; margin:0; white-space:nowrap; text-overflow:ellipsis}
-.actions:not([hidden]) {padding:0; gap:3px}
-.focus-ctl, .focus-ctl.square, #fold, #quit {font-size:0; min-height:26px; width:26px; height:26px; padding:0; gap:0; border:0; border-radius:50%; background:#fff4}
-.focus-ctl svg, #fold svg {width:16px; height:16px}
-#fold, #quit {display:grid; place-items:center; font-size:18px}
-#fold:hover, #quit:hover,.focus-ctl:hover {background:#fffa}
-body.folded .board,body.folded #stop {display:none}
-body.folded:not(:hover) .shell {opacity:.8}
-body.folded #clock,body.folded .focus-title {text-shadow:0 0 3px #fffa}
-.board {padding:0 12px 10px}
-.board-head {margin:0 0 9px; gap:8px}
-.board-head h2 {font-size:14px}
-.board-head button {font-size:12px; padding:4px 9px; min-height:28px}
-.board-scroll {height:calc(100vh - 92px); overflow:auto; margin:0; padding:0}
-.grid {gap:7px}
-.card,.blank {border-radius:14px; background:#ffffff75}
-.card-start,.blank,.compact .card-start {min-height:110px; padding:10px}
-.card-title,.compact .card-title {font-size:15px; margin:5px 0 10px}
-.card .edit {top:4px;right:3px}
-.card-time,.card-meta {font-size:11px}
-#opacity {width:80px; accent-color:#333; vertical-align:middle}
-.tools {display:flex; align-items:center; gap:8px; font-size:12px}
-dialog {max-height:calc(100vh - 10px)}
-form {padding:16px}
-.fields {gap:8px}
-.dialog-head,.dialog-actions {margin:8px 0}
-.storage-warning {position:absolute;top:45px;z-index:5;background:white}
+/* The panel itself is clear. Only its backing plate changes opacity. */
+html, body {
+  background: transparent;
+  overflow: hidden;
+  min-height: 0;
+  margin: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+body::before, body::after, .shell header, .focus .status-line, .focus-detail,
+.focus-info, .clock-label, .orb, .stream, .meter, #copy-board { display: none }
+.shell {
+  padding: 0;
+  height: 100vh;
+  width: 100%;
+  border-radius: 21px;
+  background: none;
+  isolation: isolate;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 #ffffff17;
+}
+.shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg);
+  opacity: var(--glass-alpha);
+  border-radius: inherit;
+}
+.shell main { display: block; margin: 0; padding: 0 }
+#focus {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  height: 44px;
+  min-height: 0;
+  padding: 0 8px 0 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+#focus::before {
+  content: "⠿";
+  width: 23px;
+  flex: none;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: right;
+  background: none;
+  position: static;
+}
+#focus::after { display: none }
+#focus .clock-set { position: relative; display: flex; align-items: center; gap: 7px; flex: none; padding: 0 }
+#focus .clock-set::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) var(--amount,100%), var(--line) 0);
+  box-shadow: 0 0 9px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+#focus .clock-set::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, var(--accent) 0%, var(--surface) 57%, var(--bg) 100%);
+}
+#focus[data-mode=running] .clock-set::after { animation: breathe 3s ease-in-out infinite alternate }
+#focus[data-mode=paused] .clock-set::after { background: var(--surface) }
+#clock {
+  font: 600 19px/1 "Helvetica Neue", sans-serif;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+#focus .focus-copy { flex: 1; min-width: 0; padding: 0; border: 0; cursor: pointer }
+#focus-title {
+  display: block;
+  font: 500 13px/32px "PingFang SC", sans-serif;
+  letter-spacing: 0;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#focus[data-mode=finished] #clock { color: var(--accent) }
+#actions:not([hidden]) { display: flex; padding: 0; gap: 3px }
+#focus button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  font-size: 0;
+  min-height: 26px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  gap: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--ink);
+  background: none;
+  box-shadow: none;
+}
+#focus button svg { width: 16px; height: 16px }
+#focus #toggle { background: var(--accent); color: var(--on-accent) }
+#focus button:hover { background: var(--surface); color: var(--accent) }
+#focus #quit { color: var(--muted) }
+#focus #quit:hover { color: var(--ink) }
+.folded .board, .folded #focus #stop { display: none }
+.board { padding: 0 12px 10px; min-width: 0 }
+.board .board-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 3px 0 9px }
+#board-title { font-size: 14px; white-space: nowrap }
+.board-head button, .board-head #theme-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 9px;
+  font-size: 12px;
+  min-height: 28px;
+  padding: 4px 9px;
+  width: auto;
+  height: 28px;
+  white-space: nowrap;
+}
+.widget-tools, .widget-tools label { display: flex; align-items: center; gap: 8px; font-size: 12px; white-space: nowrap }
+.widget-tools #theme-button { border: 1px solid var(--line); background: var(--glass) }
+.widget-tools #theme-button:hover { background: var(--soft); border-color: var(--rim) }
+#opacity { width: 76px; margin: 0; accent-color: var(--accent) }
+.board .board-scroll { height: calc(100vh - 94px); overflow: auto; margin: 0; padding: 1px; scrollbar-width: thin }
+#grid {
+  grid-template-columns: repeat(var(--cols), minmax(0,1fr));
+  min-width: calc(var(--cols) * 134px - 7px);
+  gap: 7px;
+}
+#grid .card, #grid .blank { border-radius: 14px; min-height: 108px }
+#grid .card-start, #grid .blank { min-height: 108px; padding: 10px }
+#grid .card-title { font-size: 15px; margin: 5px 0 10px }
+#grid .edit { top: 4px; right: 3px; opacity: 1 }
+#grid .card-time, #grid .card-meta { font-size: 11px }
+dialog { max-height: calc(100vh - 10px) }
+#task-form, #layout-form { padding: 16px }
+.fields { gap: 8px }
+.dialog-head, .dialog-actions { margin: 8px 0 }
+.storage-warning { position: absolute; top: 45px; z-index: 5; background: var(--surface) }
+@media (max-width: 490px) {
+  #board-title { display: none }
+  .widget-tools { gap: 5px }
+  #opacity { width: 50px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .board { animation: board-in .32s cubic-bezier(.2,.8,.25,1) both }
+  .folded #focus-title { animation: settle-in .24s ease-out both }
+  #focus button { transition: background .15s, color .15s, transform .15s }
+  #focus button:active { transform: scale(.88) }
+}
+@keyframes board-in {
+  0%,18% { opacity: 0; transform: translateY(-10px) scale(.975) }
+  to { opacity: 1; transform: none }
+}
+@keyframes settle-in { from { opacity: 0; transform: translateY(4px) } }
+@keyframes breathe { to { transform: scale(.76) } }
+@media (prefers-reduced-motion: reduce) { #focus .clock-set::after { animation: none } }
 </style>
 <script>
 const send = command => window.webkit.messageHandlers.widget.postMessage(command);
-const board = document.querySelector('[aria-labelledby="board-title"]');
+const board = $("board-title").closest("section");
 board.classList.add("board");
-$("focus").insertAdjacentHTML("beforeend",'<button id="fold"></button><button id="quit" title="退出悬浮窗">×</button>');
-$("layout-button").insertAdjacentHTML("beforebegin",'<div class="tools"><button id="paste" class="secondary">粘贴看板</button><label>透明度 <input type="range" id="opacity" min="15" max="90"></label></div>');
-$("opacity").value=localStorage.getItem("transparency")||46;
+$("focus").insertAdjacentHTML("beforeend", '<button id="fold"></button><button id="quit" title="退出悬浮窗" aria-label="退出悬浮窗">'+icon("close")+'</button>');
+$("layout-button").insertAdjacentHTML("beforebegin",
+  '<div class="widget-tools"><button id="paste" class="secondary" title="从剪贴板导入完整版的任务和计时">粘贴看板</button>'+
+  '<label>透明度 <input type="range" id="opacity" min="15" max="90"></label></div>');
+document.querySelector(".widget-tools").append($("theme-button"));
+$("opacity").value=localStorage.getItem("transparency")||29;
 function applyOpacity(){
   document.documentElement.style.setProperty("--glass-alpha",1-$("opacity").value/100);
 }
 applyOpacity();
 $("opacity").oninput=()=>{applyOpacity();localStorage.setItem("transparency",$("opacity").value)};
 function fold(compact) {
-  document.body.classList.toggle("folded",compact);
-  $("fold").innerHTML=compact?icon("grid"):"−";
+  document.body.classList.toggle("folded", compact);
+  $("fold").innerHTML=compact ? icon("grid") : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg>';
   $("fold").title=compact?"展开任务":"收起看板";
   $("fold").setAttribute("aria-label",$("fold").title);
+  $("fold").setAttribute("aria-expanded",String(!compact));
   send(compact?"fold":"expand");
 }
 $("fold").onclick=()=>fold(!document.body.classList.contains("folded"));

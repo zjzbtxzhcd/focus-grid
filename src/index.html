@@ -3,176 +3,271 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#e4e4e4">
+<meta name="theme-color" content="#0d1115">
 <title>专注格子</title>
 <style>
 :root {
-  color-scheme: light;
-  --ink: #202020;
-  --muted: #555;
-  --line: #0002;
-  --glass: rgb(255 255 255 / 40%);
-  --edge: rgb(255 255 255 / 75%);
-  --sans: "Instrument Sans", "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color-scheme: dark;
+  --bg: #0d1115; --ink: #f1f6f7; --muted: #a2afb5; --surface:#191f24;
+  --glass: #192126ba; --line: #ffffff1c; --accent: #6ee7da; --on-accent: #0d211e;
+  --sans: "Instrument Sans","Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;
+  --soft: color-mix(in srgb, var(--accent) 10%, transparent);
+  --rim: color-mix(in srgb, var(--accent) 45%, var(--line));
+  --inset: inset 0 1px 0 #ffffff06;
 }
-* { box-sizing: border-box }
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: linear-gradient(125deg, #eee, #dcdcdc 62%, #d2d2d2) fixed;
-  color: var(--ink);
-  font: 15px/1.5 var(--sans);
+:root[data-mode=light] {color-scheme:light; --inset:inset 0 1px 0 #fffb, 0 4px 16px #00000005}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0; min-height:100vh; background:var(--bg); color:var(--ink); font:15px/1.5 var(--sans); -webkit-font-smoothing:antialiased}
+body::before {content:""; position:fixed; inset:0; background:radial-gradient(ellipse at 14% 4%,var(--soft),transparent 50%); opacity:.55; pointer-events:none}
+h1,h2,h3,p {margin:0}
+button,input,select {font:inherit; color:inherit}
+button {cursor:pointer; background:none; border:none; padding:0; -webkit-tap-highlight-color:transparent}
+button:disabled {cursor:default;opacity:.45}
+button:active {transform:scale(.97)}
+:focus-visible {outline:2px solid var(--accent); outline-offset:2px}
+svg {width:1.15em; height:1.15em; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; vertical-align:middle; flex:none}
+.shell {position:relative; width:min(1360px,92%); margin:auto; padding-bottom:26px}
+header,.brand,.actions,.board-head,.tools,.focus,.clock-set,.card-foot,.card-time,.card-meta,.status-line,.presets,.dialog-head,.dialog-actions {display:flex; align-items:center}
+header,.board-head,.card-foot,.dialog-head {justify-content:space-between}
+header {height:clamp(70px,9vh,100px); gap:14px}
+.brand {gap:12px}
+h1 {font-size:21px; font-weight:650; letter-spacing:.02em}
+.mark {width:28px; height:28px; display:grid; grid-template-columns:1fr 1fr; gap:3px}
+.mark i {border-radius:4px; background:var(--ink)}
+.mark i:nth-child(2) {background:var(--accent); border-radius:50%; transform:translate(1px,-1px)}
+.tools,.presets,.actions,.dialog-actions {gap:10px}
+.date {font-size:13px; font-weight:500; margin-right:12px; color:var(--muted)}
+.tools button,.layout-btn,.primary,.secondary,.delete,.focus-ctl,.icon-btn {
+  display:inline-flex; justify-content:center; align-items:center; gap:8px;
+  font-size:13px; font-weight:550; border:1px solid var(--line); border-radius:12px;
+  padding:0 15px; height:38px; background:var(--glass); white-space:nowrap;
+  transition:background .2s,border-color .2s,transform .18s;
 }
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  opacity: .075;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23888' filter='url(%23grain)' d='M0 0h128v128H0z'/%3E%3C/svg%3E");
-}
-button, input, select { font: inherit }
-button { cursor: pointer; color: inherit }
-button:disabled { cursor: default; opacity: .45 }
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px }
-[hidden] { display: none!important }
-.shell { position: relative; width: min(1400px,100%); margin: auto; padding: 0 clamp(18px,5vw,76px) 38px }
-header, .brand, .status-line, .actions, .board-head, .card-meta, .card-foot, .card-time,
-.dialog-head, .dialog-actions, .presets { display: flex; align-items: center }
-header { min-height: 85px; justify-content: space-between; gap: 14px }
-.brand { gap: 11px }
-h1,h2,h3,p { margin: 0 }
-h1 { font-size: 22px; line-height: 1; letter-spacing: -.045em; font-weight: 660 }
-.mark { width: 25px; height: 25px; display: grid; grid-template-columns: repeat(2,1fr); gap: 3px }
-.mark i { background: #2b2b2b; border-radius: 3px }
-.mark i:nth-child(2) { border: 1.5px solid #333; background: transparent }
-.date,.card-meta,.card-foot,.status-line,.focus-detail,.clock-label,.hint { color: var(--muted) }
-.date { font-size: 13px; font-variant-numeric: tabular-nums }
-svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; flex: none; vertical-align: middle }
-
-/* White edges and a translucent face keep every pane part of the same material. */
-.focus,.card,dialog {
-  background: var(--glass);
-  border: 1px solid var(--edge);
-  box-shadow: inset 0 1px 0 #fffc, 0 3px 12px #00000007;
-}
-.focus,dialog { -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px) }
-.grid:not(.compact) .card { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px) }
+.tools #copy-board,.icon-btn {width:38px; padding:0}
+.tools svg,.layout-btn svg {width:17px; height:17px}
+#theme-button svg {color:var(--accent)}
+.tools button:hover,.icon-btn:hover,.layout-btn:hover,.secondary:hover,.square:hover {background:var(--soft);border-color:var(--rim)}
 .focus {
-  display: grid;
-  grid-template-columns: minmax(250px,.9fr) minmax(0,1.65fr) auto;
-  align-items: center;
-  gap: clamp(18px,3vw,50px);
-  min-height: 166px;
-  padding: 24px clamp(24px,3vw,46px);
-  border-radius: 25px;
+  position:relative; isolation:isolate; overflow:hidden; gap:clamp(24px,3vw,55px);
+  padding:clamp(16px,2.3vh,30px) clamp(26px,3.6vw,56px);
+  background:linear-gradient(115deg,var(--soft),transparent 52%),var(--glass);
+  border:1px solid var(--line); border-radius:30px; box-shadow:var(--inset);
 }
-.clock-set { display: flex; align-items: center; gap: clamp(16px,2vw,28px) }
-.clock-label { font-size: 12px; line-height: 1; font-weight: 500; letter-spacing: .055em }
-.clock-label [data-icon] { display: none }
-.clock {
-  display: block;
-  margin-top: 7px;
-  font: 470 clamp(64px,6.4vw,96px)/.94 var(--sans);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -.065em;
+.clock-set {gap:clamp(18px,3vw,52px)}
+.clock {font:400 clamp(72px,7.3vw,116px)/1 var(--sans); font-variant-numeric:tabular-nums; letter-spacing:-.043em; white-space:nowrap}
+.orb {position:relative; flex:none; width:clamp(132px,min(13vw,20vh),212px); aspect-ratio:1; display:grid; place-items:center; color:var(--accent)}
+.orb::before,.meter {position:absolute; inset:0; border-radius:50%; content:""; background:repeating-conic-gradient(currentColor 0 .62deg,transparent .62deg 3.6deg); -webkit-mask:radial-gradient(circle closest-side,transparent 90%,black 91% 99%,transparent);opacity:.22}
+.meter {opacity:.9; clip-path:inset(0 round 50%); background:conic-gradient(var(--accent) var(--amount,100%),transparent 0); -webkit-mask:radial-gradient(circle closest-side,transparent 97%,black 98% 99%,transparent)}
+.orb .sphere {width:84%; height:84%; overflow:visible; stroke:none; filter:drop-shadow(0 0 15px var(--soft))}
+.glow {animation:glimmer 4.5s ease-in-out infinite alternate; transform-origin:80px 80px}
+@keyframes glimmer {from {transform:rotate(-12deg); opacity:.3} to {transform:rotate(17deg); opacity:.9}}
+.waterline {transform:translateY(var(--drop,0%));transition:transform 1.1s ease}
+.wave {animation:flow 7s linear infinite}
+.back-wave {animation:flow 10s linear infinite reverse}
+@keyframes flow {to {transform:translateX(-160px)}}
+[data-mode=paused] .wave,[data-mode=paused] .back-wave {animation-play-state:paused}
+[data-mode=finished] .waterline {opacity:0}
+.stream {position:absolute; inset:0 0 0 auto; height:100%; width:67%; overflow:hidden; z-index:-1; pointer-events:none; mask-image:linear-gradient(90deg,transparent,#000 88%); opacity:.58}
+.stream svg {width:100%; height:100%; color:var(--accent); stroke-width:.72; animation:drift 12s ease-in-out infinite alternate; transform-origin:right center}
+@keyframes drift {to {transform:scaleY(.78) translateY(22px)}}
+.focus-copy {flex:1; min-width:0; border-left:1px solid var(--line); padding-left:clamp(24px,3vw,55px)}
+.status-line {gap:9px; font-size:13px; font-weight:550; color:var(--accent)}
+.led {width:7px; height:7px; border-radius:50%; background:currentColor}
+[data-mode=running] .led {animation:pulse 2s ease-out infinite}
+@keyframes pulse {0% {box-shadow:0 0 0 0 var(--rim)} 75%,100% {box-shadow:0 0 0 8px transparent}}
+.focus-title {font-size:clamp(22px,2.1vw,36px); font-weight:620; line-height:1.32; margin:7px 0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere}
+.focus-detail,.hint {font-size:13px; color:var(--muted)}
+.focus-detail {overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+.focus-ctl {font-size:15px; height:46px; padding:0 22px; border-radius:30px}
+.primary,#toggle {background:var(--accent); color:var(--on-accent); border-color:transparent}
+.primary:hover,#toggle:hover {filter:brightness(1.09);box-shadow:0 0 24px var(--soft)}
+.focus-ctl.square {width:46px; padding:0; background:var(--surface)}
+.board-head {margin:clamp(24px,3.6vh,40px) 0 16px}
+.board-head h2 {font-size:20px; font-weight:600}
+#count {font-size:13px; margin-left:12px; font-weight:450; color:var(--muted)}
+#layout-size {font-variant-numeric:tabular-nums}
+.board-scroll {overflow-x:auto; margin:-7px; padding:7px; scrollbar-color:var(--line) transparent}
+.grid {display:grid; grid-template-columns:repeat(var(--cols),minmax(0,1fr)); min-width:var(--min-width); gap:14px}
+.card,.blank {position:relative; border:1px solid var(--line); border-radius:21px; min-width:0; transition:transform .25s,border-color .24s,background .25s}
+.card {background:var(--glass); box-shadow:var(--inset); isolation:isolate}
+.card::before {position:absolute; inset:0; z-index:-1; content:""; border-radius:inherit; background:radial-gradient(230px circle at var(--mx,50%) var(--my,50%),var(--soft),transparent); opacity:0; transition:opacity .3s}
+.card:hover::before {opacity:1}
+.card.active {border-color:var(--accent); background:linear-gradient(118deg,var(--soft),transparent),var(--surface); box-shadow:inset 0 0 26px var(--soft)}
+.card-start,.blank {width:100%; min-height:clamp(134px,16.5vh,192px); padding:17px 21px}
+.card-start {display:flex; flex-direction:column; text-align:left; height:100%; border-radius:inherit}
+.card-meta,.card-foot,.card-time {color:var(--muted); gap:7px; font-size:13px}
+.card-meta {font-size:12px; max-width:100%; padding-right:36px; min-height:20px}
+.dot {width:7px; height:7px; background:var(--swatch); border-radius:50%; box-shadow:0 0 0 1px #8884; flex:none}
+.card-title {font-size:clamp(17px,1.48vw,23px); font-weight:570; margin:9px 0 13px; width:100%; overflow-wrap:anywhere; line-height:1.35}
+.card-foot {margin-top:auto; width:100%}
+.card-time {min-width:0; font-variant-numeric:tabular-nums}
+.card-time span,.card-meta span:last-child {white-space:nowrap; text-overflow:ellipsis; overflow:hidden}
+.play-dot,.edit {display:grid; place-items:center; width:31px; height:31px; border-radius:50%; flex:none}
+.play-dot {background:color-mix(in srgb,var(--ink) 6%,transparent); color:var(--ink); transition:transform .25s,background .25s}
+.play-dot svg {width:18px; height:18px}
+.edit {position:absolute; right:14px; top:11px; color:var(--muted); opacity:.7}
+.edit:hover {color:var(--ink); background:var(--line); opacity:1}
+.active .play-dot,.card:hover .play-dot {background:var(--accent); color:var(--on-accent)}
+.active .card-time {color:var(--accent)}
+.blank {display:flex; justify-content:center; align-items:center; gap:8px; border-style:dashed; font-size:14px; color:var(--muted)}
+.blank:hover {background:var(--soft); color:var(--accent)}
+@media (hover:hover) {
+  .card:hover,.blank:hover {border-color:var(--rim); transform:translateY(-3px)}
+  .card:hover .play-dot {transform:scale(1.12)}
 }
-.vessel {
-  position: relative;
-  flex: none;
-  width: 35px;
-  height: 68px;
-  overflow: hidden;
-  border: 1px solid #999;
-  border-radius: 14px;
-  background: linear-gradient(90deg,#fff9,#fff2 40%,#fff8);
-  box-shadow: inset 0 0 0 2px #fffa;
+.compact .card-start,.compact .blank {padding:14px;min-height:122px}
+.compact .card-title {font-size:16px}
+.compact .edit {right:6px; top:8px}
+.compact .card-meta {font-size:11px; padding-right:23px}
+.compact .card-time {font-size:11px;gap:4px}
+.compact .play-dot {width:24px;height:24px}
+dialog {width:min(440px,calc(100vw - 28px)); max-height:calc(100dvh - 30px); color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:23px; box-shadow:0 24px 84px #0004; padding:0}
+dialog[open] {animation:reveal .23s ease-out}
+dialog::backdrop {background:#05090e66; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px)}
+@keyframes reveal {from {opacity:0;transform:translateY(9px) scale(.98)}}
+form {padding:23px}
+.dialog-head {margin-bottom:17px}
+.dialog-head h2 {font-size:21px}
+.fields,.field,.pair {display:grid}
+.fields {gap:14px}
+.field {gap:6px; min-width:0; font-size:13px; font-weight:550}
+.field input,.field select {font-size:15px; padding:10px 12px; background:var(--bg); width:100%; min-width:0; border:1px solid var(--line); border-radius:10px}
+.dialog-actions {justify-content:flex-end; margin-top:22px; flex-wrap:wrap}
+.delete {margin-right:auto; background:transparent; border-color:transparent; color:var(--muted)}
+.delete:hover {color:var(--ink); text-decoration:underline}
+.pair {grid-template-columns:1fr 1fr; gap:12px}
+.presets {margin-bottom:16px}
+.preset[aria-pressed=true] {border-color:var(--accent); color:var(--accent)}
+.storage-warning {padding:9px 12px; margin-bottom:12px; background:var(--surface); border-left:2px solid var(--accent); font-size:14px}
+@media(max-width:980px) {
+  .focus {gap:21px; padding:20px 22px}
+  .clock-set {gap:15px}
+  .orb {width:106px}
+  .clock {font-size:66px}
+  .focus-copy {padding-left:20px}
+  .focus-ctl {height:39px;padding:0 13px}
+  .focus-ctl.square {width:39px}
+  .card-start,.blank {padding:14px; min-height:126px}
+  .edit {right:6px;top:8px}
 }
-.liquid { position: absolute; inset: auto 3px 3px; height: var(--water,82%); background: #7777; border-top: 1.5px solid #555; border-radius: 2px 2px 10px 10px; transition: height .5s linear }
-.vessel::after { content: ""; position: absolute; top: 10px; right: 5px; bottom: 10px; width: 5px; background: repeating-linear-gradient(to bottom,#5558 0 1px,transparent 1px 11px) }
-.focus[data-mode=finished] .liquid { opacity: 0 }
-.focus-copy { min-width: 0; border-left: 1px solid var(--line); padding-left: clamp(20px,3vw,42px) }
-.status-line { gap: 7px; font-size: 12px }
-.led { width: 6px; height: 6px; border: 1px solid #666; border-radius: 50% }
-.focus[data-mode=running] .led { background: #303030; border-color: #303030 }
-.focus-title { font-size: clamp(20px,2vw,29px); font-weight: 640; line-height: 1.35; letter-spacing: -.04em; margin: 6px 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
-.focus-detail,.hint { font-size: 13px }
-.actions,.presets { gap: 8px }
-.focus-ctl,.layout-btn,.secondary,.primary,.delete { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 7px 13px; border: 1px solid var(--line); border-radius: 12px; background: #ffffff63; font-size: 13px; font-weight: 550; white-space: nowrap }
-.focus-ctl.square { width: 36px; padding: 0 }
-.focus-ctl:hover,.layout-btn:hover,.secondary:hover,.icon-btn:hover,.card .edit:hover { background: #fffc }
-
-.board-head { justify-content: space-between; gap: 16px; margin: 31px 0 14px }
-.board-head h2 { font-size: 21px; font-weight: 650; letter-spacing: -.04em }
-.board-head h2 span { margin-left: 10px; font-size: 12px; font-weight: 450; color: var(--muted); letter-spacing: 0 }
-.board-scroll { overflow-x: auto; padding: 5px; margin: -5px }
-.grid { display: grid; grid-template-columns: repeat(var(--cols),minmax(0,1fr)); min-width: var(--min-width); gap: 12px }
-.card { position: relative; min-width: 0; border-radius: 19px; transition: background .15s }
-.card:hover { background: #ffffff91 }
-.card.active { border-color: #525252; box-shadow: inset 0 0 0 .5px #525252 }
-.card-start { width: 100%; height: 100%; min-height: 125px; display: flex; flex-direction: column; text-align: left; background: transparent; border: 0; border-radius: inherit; padding: 14px 18px }
-.card-meta { gap: 7px; min-height: 20px; padding-right: 30px; font-size: 11.5px; max-width: 100% }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--swatch); box-shadow: 0 0 0 1px #0003; flex: none }
-.card-title { margin: 8px 0 14px; font-size: clamp(16px,1.5vw,21px); line-height: 1.4; font-weight: 620; letter-spacing: -.035em; overflow-wrap: anywhere; width: 100% }
-.card-foot { width: 100%; justify-content: space-between; margin-top: auto; gap: 8px; font-size: 12px }
-.card-time { gap: 5px; min-width: 0; font-variant-numeric: tabular-nums }
-.card-time span,.card-meta span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
-.card-time svg { width: 13px; height: 13px }
-.play-dot,.icon-btn,.card .edit { display: grid; place-items: center }
-.play-dot { width: 23px; height: 23px; flex: none; border-radius: 50%; border: 1px solid #0002 }
-.card:hover .play-dot,.active .play-dot { background: #292929; border-color: #292929; color: white }
-.card .edit,.icon-btn { width: 32px; height: 32px; border: 0; border-radius: 9px; background: none; color: var(--muted) }
-.card .edit { position: absolute; top: 7px; right: 8px }
-.blank { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 125px; border: 1px dashed #0004; border-radius: 19px; background: #ffffff16; color: var(--muted); font-size: 13px }
-.blank:hover { background: #ffffff52; color: var(--ink) }
-.compact .card-start { padding: 12px; min-height: 126px }
-.compact .card-title { font-size: 17px }
-.compact .card-meta { font-size: 11px }
-
-dialog { width: min(430px,calc(100vw - 28px)); max-height: calc(100dvh - 32px); border-radius: 23px; background: #f8f8f8eb; color: var(--ink); padding: 0; box-shadow: 0 18px 64px #0002 }
-dialog::backdrop { background: #0004 }
-form { padding: 23px }
-.dialog-head { justify-content: space-between; margin-bottom: 18px }
-.dialog-head h2 { font-size: 21px }
-.fields,.field,.pair { display: grid }
-.fields { gap: 14px }
-.field { gap: 6px; min-width: 0; font-size: 13px; font-weight: 550 }
-.field input,.field select { width: 100%; min-width: 0; background: #fffd; border: 1px solid #b8b8b8; border-radius: 9px; padding: 9px 11px; color: var(--ink); font-size: 15px }
-.dialog-actions { justify-content: flex-end; gap: 8px; margin-top: 22px; flex-wrap: wrap }
-.primary { background: #282828; color: #fff; border-color: #282828 }
-.primary:hover { background: #080808 }
-.delete { margin-right: auto; background: transparent; border-color: transparent; color: var(--muted) }
-.delete:hover { color: var(--ink); text-decoration: underline }
-.pair { grid-template-columns: 1fr 1fr; gap: 12px }
-.presets { margin-bottom: 16px }
-.preset[aria-pressed=true] { border-color: #444; background: white }
-.storage-warning { padding: 9px 12px; margin-bottom: 12px; background: #fff9; border-left: 2px solid #555; font-size: 14px }
-@media(min-width:1250px) { .card-start,.blank { min-height: 143px } }
-@media(max-width:850px) {
-  .focus { grid-template-columns: auto 1fr; gap: 14px 22px }
-  .actions:not([hidden]) { grid-column: 2; padding-left: clamp(20px,3vw,42px) }
-  .focus:has(.actions:not([hidden])) .clock-set { grid-row: span 2 }
+@media(min-width:781px) and (max-height:820px) {
+  header {height:64px}
+  .focus {padding-block:14px}
+  .orb {width:clamp(105px,17.5vh,143px)}
+  .board-head {margin:18px 0 12px}
+  .grid {gap:11px}
+  .card-start,.blank {min-height:clamp(112px,16.8vh,138px); padding-block:11px}
+  .card-title {margin:6px 0 8px}
+  .edit {top:6px}
 }
-@media(max-width:570px) {
-  header { min-height: 68px }
-  .date { font-size: 12px }
-  .focus { grid-template-columns: 1fr; padding: 22px; gap: 19px }
-  .focus-copy,.focus .actions:not([hidden]) { grid-column: 1; border: 0; padding: 0 }
-  .focus:has(.actions:not([hidden])) .clock-set { grid-row: auto }
-  .clock { font-size: 64px }
-  .vessel { width: 29px; height: 56px }
-  .board-head { margin-top: 25px }
+@media(max-width:780px) {
+  .focus {display:grid; grid-template-columns:auto 1fr; gap:12px 20px}
+  .focus .actions:not([hidden]) {grid-column:2}
+  .focus:has(.actions:not([hidden])) .clock-set {grid-row:span 2}
+  .focus-copy {border:0; padding:0}
+  .focus-detail {display:none}
+  .grid {gap:10px}
+  .card-title {font-size:16px}
+  .card-time {font-size:12px}
 }
-@media(prefers-reduced-motion:reduce) { *,*::before { transition: none!important } }
+@media(max-width:620px) {
+  .shell {width:93%}
+  header {height:65px}
+  h1 {font-size:18px}
+  .date {display:none}
+  .mark {width:23px; height:23px}
+  .tools {gap:6px}
+  .focus {grid-template-columns:minmax(0,1fr) auto; padding:18px; gap:16px 8px; border-radius:23px}
+  .focus .clock-set,.focus:has(.actions:not([hidden])) .clock-set {grid-column:1/-1; grid-row:auto; justify-content:center; gap:24px}
+  .focus-copy {grid-column:1}
+  .focus-title {margin:2px 0 0;font-size:18px}
+  .orb {width:100px}
+  .clock {font-size:clamp(54px,14vw,80px)}
+  .stream {width:90%}
+  .board-head {margin:19px 0 12px}
+  .board-head h2 {font-size:18px}
+  .grid {grid-template-columns:repeat(min(2,var(--cols)),minmax(0,1fr)); min-width:0}
+  .card,.blank {border-radius:16px}
+  .card-start,.blank,.compact .card-start,.compact .blank {min-height:120px;padding:12px}
+  .edit {right:4px; top:6px}
+  .card-meta {font-size:11px;padding-right:24px}
+  .card-time {font-size:11px;gap:4px}
+  .play-dot {width:25px;height:25px}
+}
+@media(max-width:370px) {
+  .grid {grid-template-columns:1fr}
+  .orb {width:80px}
+  .focus .clock-set {gap:12px}
+  .focus-ctl {padding:0 9px}
+  .actions {gap:5px}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation:none!important; transition:none!important; scroll-behavior:auto!important}
+}
 </style>
 </head>
 <body>
 <div class="shell">
-<header><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><h1>专注格子</h1></div><button class="secondary" id="copy-board">复制看板</button><time class="date" id="date"></time></header>
+<header><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><h1>专注格子</h1></div><div class="tools">
+  <time class="date" id="date"></time>
+  <button id="copy-board" title="复制看板到剪贴板" aria-label="复制看板"><span data-icon="copy"></span></button>
+  <button id="theme-button"><span data-icon="theme"></span>主题</button>
+</div></header>
 <div id="warning" class="storage-warning" role="alert" hidden></div>
 <main>
 <section class="focus" id="focus" aria-label="专注计时器">
-  <div class="clock-set"><div class="vessel" aria-hidden="true"><i class="liquid"></i></div><div><div class="clock-label"><span data-icon="timer"></span>专注倒计时</div><output id="clock" class="clock" role="timer" aria-live="off">25:00</output></div></div>
+  <div class="stream" aria-hidden="true"></div>
+  <div class="clock-set">
+<div class="orb" aria-hidden="true">
+  <div class="meter"></div>
+  <svg class="sphere" viewBox="0 0 160 160">
+    <defs>
+      <radialGradient id="depth" cx=".36" cy=".22" r=".8">
+        <stop stop-color="currentColor" stop-opacity=".31"/>
+        <stop offset=".5" stop-color="#101b23" stop-opacity=".55"/>
+        <stop offset=".88" stop-color="currentColor" stop-opacity=".27"/>
+        <stop offset="1" stop-color="white" stop-opacity=".48"/>
+      </radialGradient>
+      <linearGradient id="pool" x2=".2" y2="1">
+        <stop stop-color="white"/><stop offset=".03" stop-color="currentColor"/>
+        <stop offset=".38" stop-color="currentColor" stop-opacity=".66"/>
+        <stop offset="1" stop-color="currentColor" stop-opacity=".26"/>
+      </linearGradient>
+      <radialGradient id="lens" cx=".54" cy=".36" r=".67">
+        <stop offset=".5" stop-color="#000" stop-opacity="0"/>
+        <stop offset=".78" stop-color="#00121c" stop-opacity=".36"/>
+        <stop offset=".91" stop-color="currentColor" stop-opacity=".25"/>
+        <stop offset="1" stop-color="#fff" stop-opacity=".8"/>
+      </radialGradient>
+      <linearGradient id="glint" x2=".85" y2=".7">
+        <stop stop-color="white" stop-opacity=".85"/>
+        <stop offset=".45" stop-color="white" stop-opacity=".12"/>
+        <stop offset=".89" stop-color="white" stop-opacity="0"/>
+      </linearGradient>
+      <clipPath id="globe"><circle cx="80" cy="80" r="78"/></clipPath>
+      <path id="tide" d="M0 19 Q40 4 80 19 T160 19 T240 19 T320 19 V180 H0Z"/>
+    </defs>
+    <circle cx="80" cy="80" r="79" fill="url(#depth)" stroke="currentColor" stroke-opacity=".62"/>
+    <g clip-path="url(#globe)">
+      <g class="waterline">
+        <g transform="translate(0 -5)"><use class="back-wave" href="#tide" fill="currentColor" opacity=".48"/></g>
+        <use class="wave" href="#tide" fill="url(#pool)"/>
+      </g>
+      <circle cx="80" cy="80" r="78" fill="url(#lens)"/>
+      <ellipse cx="58" cy="43" rx="56" ry="34" transform="rotate(-33 58 43)" fill="url(#glint)"/>
+      <path d="M14 53 A72 72 0 0 1 78 8" stroke="url(#glint)" stroke-width="3.2"/>
+      <g class="glow">
+        <path d="M24 112 Q46 159 101 146" stroke="currentColor" stroke-width="2" opacity=".72"/>
+        <path d="M12 93 Q18 136 62 149" stroke="white" stroke-width="1.5"/>
+        <path d="M88 11 Q120 10 139 43" stroke="white" opacity=".5"/>
+      </g>
+      <path d="M99 151 Q135 143 149 105" stroke="#fff" opacity=".56"/>
+    </g>
+  </svg>
+</div>
+  <output id="clock" class="clock" role="timer" aria-live="off">25:00</output>
+  </div>
   <div class="focus-copy" role="status"><div class="status-line"><span class="led"></span><span id="status">准备就绪</span></div><h2 class="focus-title" id="focus-title">选择一项待办</h2><p class="focus-detail" id="detail">点击下方任务，开始 25 分钟专注。</p></div>
   <div class="actions" id="actions" hidden><button class="focus-ctl" id="toggle"></button><button class="focus-ctl square" aria-label="结束本轮" title="结束本轮" id="stop"><span data-icon="stop"></span></button></div>
 </section>
@@ -206,6 +301,8 @@ const KEY = "focus-grid.v1";
 const SESSION = 25 * 60 * 1000;
 const markerColors = new Set(Array.from($("task-color").options, option => option.value));
 const glyphs = {
+  theme:'<path d="M12 3a9 9 0 0 0 0 18h1.5a2 2 0 0 0 1.5-3.3c-1.4-1.8-.6-3.7 1.4-3.7H18c2 0 3-1.7 3-3.6C21 6.2 16.7 3 12 3Z"/><path d="M7 11h.1M10 7.5h.1M15 8h.1" stroke-width="3"/>',
+  copy:'<rect x="8" y="8" width="12" height="13" rx="3"/><path d="M5 16H4a1 1 0 0 1-1-1V6a3 3 0 0 1 3-3h8a2 2 0 0 1 2 2"/>',
   timer:'<circle cx="12" cy="14" r="8"/><path d="M12 14V9m-3-7h6m3 4 2-2"/>',
   grid:'<rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/>',
   play:'<path d="m8 5 10 7-10 7z" fill="currentColor" stroke="none"/>',
@@ -231,9 +328,10 @@ function iconEl(name) {
 }
 function initialState() {
   const tasks=[
-    ["梳理今日计划","09:00","重要不紧急"], ["推进重点项目","09:30–11:00","重要且紧急","#ff0000"],
+    ["梳理今日计划","09:00","重要不紧急"], ["剪辑产品短片","09:30–11:00","重要且紧急","#ff0000"],
     ["回复待办消息","11:00","紧急不重要","#ffff00"], ["阅读与摘记","午后","重要不紧急"],
-    ["整理工作资料","15:00","不重要不紧急"], ["准备例会提纲","16:00","重要且紧急"]
+    ["整理工作资料","15:00","不重要不紧急"], ["准备例会提纲","16:00","重要且紧急"],
+    ["设计产品封面","17:00","重要不紧急"], ["复盘今日进度","18:30","重要不紧急"]
   ].map(([name,time,priority,color=""])=>({name,time,priority,color}));
   return {rows:3,cols:3,tasks,timer:null};
 }
@@ -276,7 +374,7 @@ function paintGrid() {
   const restore=priorFocus?.dataset?.edit!==undefined?'[data-edit="'+priorFocus.dataset.edit+'"]':priorFocus?.dataset?.start!==undefined?'[data-start="'+priorFocus.dataset.start+'"]':null;
   const total=state.rows*state.cols;
   grid.style.setProperty("--cols",state.cols);
-  grid.style.setProperty("--min-width",(state.cols*140+(state.cols-1)*12)+"px");
+  grid.style.setProperty("--min-width",(state.cols*134+(state.cols-1)*14)+"px");
   grid.classList.toggle("compact",state.cols>=5);
   const fragment=document.createDocumentFragment();
   for(let i=0;i<total;i++) {
@@ -298,6 +396,7 @@ function paintGrid() {
     }
     meta.append(element("span","",task.priority||"待办"));
     const title=element("span","card-title",task.name);
+    start.title=[task.name,task.time,task.priority].filter(Boolean).join(" · ");
     const foot=element("span","card-foot"),time=element("span","card-time");
     time.append(iconEl("time"),element("span","",task.time||"时间待定"));
     const play=element("span","play-dot");play.append(iconEl(active && mode()==="running"?"timer":"play"));
@@ -311,7 +410,7 @@ function paintGrid() {
   $("count").textContent=state.tasks.slice(0,total).filter(Boolean).length+" 项";
   $("layout-size").textContent=state.rows+" × "+state.cols;
 }
-let lastMode="",lastFinished=null,audio=null;
+let lastMode="",lastFinished=null,lastSecond=-1,audio=null;
 function enableSound() {
   try {
     const AudioClass=window.AudioContext||window.webkitAudioContext;
@@ -329,17 +428,24 @@ function chime() {
 }
 function paintTimer(force=false) {
   const timer=state.timer, current=mode(),ms=timer?remaining(timer):SESSION;
-  const sec=Math.ceil(ms/1000),stamp=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
+  const sec=Math.ceil(ms/1000);
+  if(!force && current===lastMode && sec===lastSecond)return;
+  lastSecond=sec;
+  const stamp=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
   if($("clock").textContent!==stamp)$("clock").textContent=stamp;
   document.title=timer?stamp+" · "+state.tasks[timer.index].name+" · 专注格子":"专注格子";
-  $("focus").style.setProperty("--water",(82*ms/SESSION)+"%");
+  $("focus").style.setProperty("--drop", 90*(1-ms/SESSION)+"%");
+  $("focus").style.setProperty("--amount", 100*ms/SESSION+"%");
   if(!force && current===lastMode)return;
   if(!force)paintGrid();
   const task=timer && state.tasks[timer.index];
   $("focus").dataset.mode=current;
   $("status").textContent=({idle:"准备就绪",running:"正在专注",paused:"已暂停",finished:"本轮已完成"})[current];
   $("focus-title").textContent=task?task.name:"选择一项待办";
-  $("detail").textContent=({idle:"点击下方任务，开始 25 分钟专注。",running:"点击其他任务，即可切换并重新计时。",paused:"可以继续这一轮，或点击其他任务。",finished:"25 分钟已到。可以休息一下，或再选一项待办。"})[current];
+  $("focus-title").title=task?.name||"";
+  $("detail").textContent = task
+    ? [task.time, task.priority].filter(Boolean).join("  ·  ")
+    : "点击任务，开始 25 分钟专注";
   $("actions").hidden=!timer;
   $("toggle").title=current==="running"?"暂停":current==="finished"?"再来一轮":"继续";
   $("toggle").innerHTML=icon(current==="running"?"pause":"play");
@@ -350,6 +456,7 @@ function paintTimer(force=false) {
 function render() {paintGrid();paintTimer(true);}
 function startTimer(index) {
   enableSound();
+  const switching=state.timer?.index!==index || mode()==="finished";
   update(data=>{
     if(!data.tasks[index])return;
     if(data.timer?.index===index && remaining(data.timer)>0) {
@@ -358,6 +465,16 @@ function startTimer(index) {
     }
     data.timer={index,endAt:Date.now()+SESSION,remaining:SESSION};
   });
+  if(switching && !reduceMotion.matches){
+    document.querySelector(".orb").animate(
+      [{transform:"scale(.88) rotate(-20deg)"},{transform:"scale(1.05)"},{transform:"none"}],
+      {duration:560,easing:"ease-out"}
+    );
+    $("focus-title").animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],300);
+    document.querySelector(".active")?.animate(
+      [{boxShadow:"0 0 0 1px var(--accent)"},{boxShadow:"0 0 0 7px transparent"}],480
+    );
+  }
 }
 $("toggle").addEventListener("click",()=>{
   enableSound();
@@ -408,7 +525,7 @@ $("layout-form").addEventListener("input",paintPresets);
 $("layout-form").addEventListener("submit",e=>{
   e.preventDefault();const r=$("rows").valueAsNumber,c=$("cols").valueAsNumber;
   if(!dimension(r)||!dimension(c))return;
-  update(data=>{data.rows=r;data.cols=c;});$("layout").close();
+  update(data=>{data.rows=r;data.cols=c;});$("layout").close();enterBoard();
 });
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>b.closest("dialog").close()));
 window.addEventListener("storage",event=>{
@@ -419,13 +536,297 @@ function paintDate(){const now=new Date();$("date").textContent=new Intl.DateTim
 $("copy-board").onclick=async()=>{
   try {
     await navigator.clipboard.writeText(JSON.stringify(state));
-    $("copy-board").textContent="已复制";
-    setTimeout(()=>$("copy-board").textContent="复制看板",1800);
+    $("copy-board").innerHTML=icon("check");
+    setTimeout(()=>$("copy-board").innerHTML=icon("copy"),1800);
   } catch { warning("复制失败，请允许浏览器访问剪贴板。"); }
 };
-paintDate();render();
+// The curves sit behind the timer and follow the current theme.
+const stream = document.querySelector(".stream");
+const lines = Array.from({length:36}, (_,i) => {
+  const curve = "M-10 220 C220 200 330 "+(24+i*5)+" 570 "+(142+i*2)+" S780 "+(214-i*5)+" 950 "+(-50+i*6);
+  return '<path opacity="'+(.15+i*.009)+'" d="'+curve+'"/>';
+});
+stream.innerHTML='<svg viewBox="0 0 920 230" preserveAspectRatio="none">'+lines.join("")+'</svg>';
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+$("grid").addEventListener("pointermove",e=>{
+  if(reduceMotion.matches || e.pointerType==="touch") return;
+  const card=e.target.closest(".card");
+  if(!card)return;
+  const rect=card.getBoundingClientRect();
+  card.style.setProperty("--mx",e.clientX-rect.left+"px");
+  card.style.setProperty("--my",e.clientY-rect.top+"px");
+});
+function enterBoard(){
+  if(reduceMotion.matches)return;
+  const cells=Array.from($("grid").children).slice(0,24);
+  cells.forEach((cell,i)=>cell.animate(
+    [{opacity:0, transform:"translateY(12px)"},{opacity:1,transform:"translateY(0)"}],
+    {duration:350,delay:i*22,fill:"backwards",easing:"cubic-bezier(.2,.8,.3,1)"}
+  ));
+}
+paintDate();render();enterBoard();
 setInterval(()=>paintTimer(),250);setInterval(paintDate,60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){paintTimer();paintDate();}});
 </script>
+<style>
+#theme-studio {
+  width:min(570px, calc(100vw - 24px)); max-height:calc(100dvh - 24px); padding:24px;
+  overflow:auto; border-radius:26px; border:1px solid var(--line); background:var(--surface);
+  color:var(--ink); box-shadow:0 18px 90px #0005;
+}
+#theme-studio::backdrop {background:#0005; -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px)}
+#theme-studio button {font-size:13px; font-weight:550; color:inherit; border:1px solid var(--line); background:transparent; border-radius:12px; min-height:36px; padding:0 14px; transition:transform .18s, border-color .18s}
+#theme-studio button:hover {border-color:currentColor; transform:translateY(-1px)}
+#theme-studio button:active {transform:scale(.97)}
+#theme-studio .ts-row {display:flex; align-items:center; gap:10px}
+#theme-studio h2 {margin:0 auto 0 0; font-size:21px; font-weight:630; letter-spacing:-.035em}
+#theme-studio h3 {margin:0 auto 0 0; font-size:15px; font-weight:600}
+#theme-studio svg {margin-right:6px; vertical-align:-3px; width:16px; height:16px}
+#theme-studio #theme-generate {border:0; color:var(--accent); padding:0 2px; font-size:13px}
+#theme-presets {display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:20px 0 14px}
+#theme-studio [data-theme] {
+  display:flex; align-items:center; text-align:left; gap:9px; color:var(--sample-ink);
+  background:var(--sample-bg); position:relative; overflow:hidden; isolation:isolate;
+}
+#theme-studio #theme-presets button {height:84px; border-radius:16px; font-size:15px; padding-bottom:3px}
+#theme-presets button::before {
+  content:""; position:absolute; z-index:-1; width:84px; height:84px; right:-11px; top:15px;
+  border-radius:50%; background:radial-gradient(ellipse 12% 6% at 29% 19%,#fffe,transparent),
+    radial-gradient(circle at 35% 34%,transparent 36%,var(--sample-bg) 64%,var(--sample-color) 72%);
+  background-color:var(--sample-color); box-shadow:inset 1px 1px 3px #fffb, 0 0 30px var(--sample-halo);
+  transition:transform .45s cubic-bezier(.22,.7,.25,1);
+}
+#theme-presets button:hover::before {transform:translate(-4px,-4px) rotate(-9deg)}
+#theme-studio button[aria-pressed="true"] {border-color:var(--accent); box-shadow:0 0 0 1px var(--accent)}
+#theme-studio button[aria-pressed="true"]::after {content:""; position:absolute; top:9px; left:14px; width:12px; height:5px; border-left:1.8px solid currentColor; border-bottom:1.8px solid currentColor; transform:rotate(-45deg)}
+#theme-studio .ts-color {display:flex; align-items:center; gap:10px; width:50%; padding:11px; background:var(--bg); border-radius:14px; border:1px solid var(--line); font-size:12px; color:var(--muted)}
+#theme-studio .ts-color:focus-within {border-color:var(--accent)}
+#theme-studio input[type=color] {width:38px; height:38px; flex:none; border-radius:50%; padding:0; border:1px solid var(--line); cursor:pointer; overflow:hidden; background:transparent; appearance:none; -webkit-appearance:none}
+#theme-studio input::-webkit-color-swatch-wrapper {padding:0}
+#theme-studio input::-webkit-color-swatch {border:0; border-radius:50%}
+#theme-studio .ts-color input[type=text] {display:block; border:none; padding:0; background:transparent; width:100%; color:var(--ink); font:500 14px/1.5 "IBM Plex Mono", monospace; text-transform:uppercase; outline:none}
+#theme-studio .ts-color span {min-width:0}
+#theme-studio .ts-color input:invalid {text-decoration:underline wavy}
+#theme-studio .ts-library {padding-top:10px; flex-wrap:wrap}
+#theme-name {width:120px; flex:1; min-width:0; color:var(--ink); border:1px solid var(--line); background:var(--bg); border-radius:12px; padding:9px 12px; font-size:13px}
+#theme-name::placeholder {color:var(--muted)}
+#theme-studio #theme-library {display:flex; padding:4px 2px; overflow:auto; gap:8px; margin:8px 0 0}
+#theme-studio #theme-library:empty {display:none}
+#theme-studio #theme-library button {flex:none; padding:0 12px}
+#theme-library button::before {content:""; width:12px; height:12px; border-radius:50%; background:var(--sample-color)}
+#theme-studio #theme-library button::after {display:none}
+#theme-studio .ts-end {border-top:1px solid var(--line); margin-top:19px; padding-top:18px; flex-wrap:wrap; justify-content:flex-end}
+#theme-info {font-size:12px; color:var(--muted); flex:1; min-width:85px}
+#theme-studio #theme-apply {background:var(--accent); color:var(--on-accent); border-color:transparent; min-width:84px}
+@media(max-width:500px) {
+  #theme-studio {padding:15px}
+  #theme-presets {grid-template-columns:repeat(2,1fr)}
+  #theme-studio .ts-color {gap:5px; padding:7px}
+  #theme-studio input[type=color] {width:24px; height:24px}
+  #theme-studio .ts-color input[type=text] {font-size:12px}
+  #theme-studio #theme-presets button {height:67px}
+  #theme-presets button::before {width:67px; height:67px}
+  #theme-studio button {padding:0 9px}
+}
+@media(max-height:520px) {
+  #theme-studio {padding:14px; max-height:calc(100dvh - 12px)}
+  #theme-studio #theme-presets button {height:55px}
+  #theme-presets {margin:9px 0 4px; gap:7px}
+  #theme-presets button::before {width:62px; height:62px; top:8px}
+  #theme-studio .ts-color {padding:6px 10px}
+  #theme-studio .ts-end {margin-top:8px; padding-top:9px}
+  #theme-studio button[aria-pressed="true"]::after {top:6px}
+}
+@media(prefers-reduced-motion:reduce) {
+  #theme-studio button, #theme-presets button::before {transition:none}
+}
+</style>
+<dialog id="theme-studio" aria-labelledby="theme-title">
+  <div class="ts-row"><h2 id="theme-title">主题工坊</h2>
+    <button id="theme-random"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3m4-6c1-2 2-3 4-3h3m-3-3 3 3-3 3"/></svg>随机灵感</button>
+  </div>
+  <div id="theme-presets" aria-label="预设主题"></div>
+  <div class="ts-row"><h3>自定义配色</h3>
+    <button id="theme-generate"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4q0 8 8 8-8 0-8 8 0-8-8-8 8 0 8-8ZM19 2v6m-3-3h6"/></svg>根据强调色生成</button>
+  </div>
+  <div class="ts-row">
+    <div class="ts-color"><input type="color" id="theme-bg" aria-label="选择背景色"><span>背景色<input type="text" id="theme-bg-hex" aria-label="背景色值" maxlength="7" pattern="#?[A-Fa-f0-9]{6}" spellcheck="false" required></span></div>
+    <div class="ts-color"><input type="color" id="theme-accent" aria-label="选择强调色"><span>强调色<input type="text" id="theme-accent-hex" aria-label="强调色值" maxlength="7" pattern="#?[A-Fa-f0-9]{6}" spellcheck="false" required></span></div>
+  </div>
+  <div class="ts-row ts-library">
+    <input id="theme-name" type="text" placeholder="给主题起个名字" aria-label="主题名称" maxlength="16">
+    <button id="theme-save">另存主题</button>
+    <button id="theme-remove" hidden>删除</button>
+  </div>
+  <div id="theme-library" aria-label="我的主题"></div>
+  <div class="ts-row ts-end">
+    <span role="status" id="theme-info"></span>
+    <button id="theme-cancel">取消</button><button id="theme-apply">应用</button>
+  </div>
+</dialog>
+<script>
+(() => {
+  const presets = [
+    ["夜航","#0d1115","#6ee7da"], ["白瓷","#f4f3ee","#2149c1"], ["琥珀","#171310","#ffbd60"],
+    ["银灰","#d6d6d6","#323232"], ["月岩","#17151f","#c8b6ff"], ["松针","#e5ede6","#15654a"]
+  ].map(([name,bg,accent]) => ({name,bg,accent}));
+  const storageKey = "focus-grid.themes.v1";
+  const root = document.documentElement;
+  const el = id => document.getElementById("theme-"+id);
+  const dialog = el("studio");
+  const valid = t => t && typeof t.name==="string" && t.name.length<=16 &&
+    [t.bg,t.accent].every(hex => typeof hex==="string" && /^#[0-9a-f]{6}$/i.test(hex));
+  const rgb = hex => hex.slice(1).match(/../g).map(pair => parseInt(pair,16));
+  const color = channels => "#"+channels.map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");
+  function tint(hex,target,amount) {
+    return color(rgb(hex).map(v=>v+(target-v)*amount));
+  }
+  function luminance(hex) {
+    const [r,g,b] = rgb(hex).map(n => n<=10 ? n/3294.6 : ((n/255+.055)/1.055)**2.4);
+    return .2126*r+.7152*g+.0722*b;
+  }
+  // Check both the window background and the card surface.
+  function palette({bg,accent}) {
+    const dark = luminance(bg)<.179;
+    const ink = dark ? "#ffffff" : "#000000";
+    const surface = dark ? tint(bg,luminance(bg)>.12 ? 0 : 255,.05) : tint(bg,255,.6);
+    const edge = dark ? Math.max(luminance(bg),luminance(surface)) : luminance(bg);
+    function readable(hex) {
+      for(let step=0;step<=20;step++) {
+        const next = tint(hex,dark?255:0,step/20);
+        const ratio = (luminance(next)+.05)/(edge+.05);
+        if((dark?ratio:1/ratio)>=4.5) return next;
+      }
+      return ink;
+    }
+    const accentColor = readable(accent);
+    return {bg,surface,ink:readable(dark?"#eff5f8":"#191b20"),
+      muted:readable(tint(bg,dark?255:0,.60)), accent:accentColor,
+      "on-accent":luminance(accentColor)>.179 ? "#000000" : "#ffffff",
+      line:ink+"26", glass:surface+"bc", mode:dark?"dark":"light"};
+  }
+  function render(theme) {
+    const {mode,...vars} = palette(theme);
+    root.dataset.mode=mode;
+    root.style.colorScheme=mode;
+    for(const [key,value] of Object.entries(vars)) root.style.setProperty("--"+key,value);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content",theme.bg);
+    return vars.accent;
+  }
+  let active=presets[0], saved=[], draft;
+  function restore() {
+    try {
+      const data=JSON.parse(localStorage.getItem(storageKey));
+      active=valid(data?.active) ? data.active : presets[0];
+      saved=Array.isArray(data?.saved) ? data.saved.filter(valid) : [];
+    } catch { /* The in-memory palette still works with blocked storage. */ }
+    if(!dialog.open) render(active);
+  }
+  function persist() {
+    try { localStorage.setItem(storageKey,JSON.stringify({active,saved})); return true; }
+    catch { el("info").textContent="浏览器无法保存，仅本次有效。"; return false; }
+  }
+  function tiles(container,choices) {
+    container.replaceChildren(...choices.map(theme=>{
+      const btn=document.createElement("button");
+      const {accent,ink}=palette(theme);
+      btn.dataset.theme=theme.name;
+      btn.textContent=theme.name;
+      btn.style.setProperty("--sample-bg",theme.bg);
+      btn.style.setProperty("--sample-ink",ink);
+      btn.style.setProperty("--sample-color",accent);
+      btn.style.setProperty("--sample-halo",accent+"44");
+      btn.onclick=()=>{
+        preview(theme);
+        if(!reduceMotion.matches) {
+          btn.animate([{transform:"scale(.94)"},{transform:"scale(1)"}],{duration:250,easing:"ease-out"});
+        }
+      };
+      return btn;
+    }));
+  }
+  function preview(theme,editing="") {
+    draft={...theme};
+    const visible=render(theme);
+    for(const key of ["bg","accent"]) {
+      el(key).value=theme[key];
+      if(editing!==key) el(key+"-hex").value=theme[key];
+    }
+    if(!editing) el("name").value="";
+    dialog.querySelectorAll("[data-theme]").forEach(btn=>{
+      btn.setAttribute("aria-pressed",String(theme.name===btn.dataset.theme));
+    });
+    el("remove").hidden=!saved.some(t=>t.name===theme.name);
+    el("info").textContent=visible!==theme.accent ? "已自动增强强调色对比度" : theme.name;
+  }
+  for(const key of ["bg","accent"]) {
+    const field=el(key+"-hex");
+    field.oninput=()=>{
+      if(field.validity.valid) preview({...draft,name:"",[key]:"#"+field.value.replace("#","").toLowerCase()},key);
+    };
+    field.onblur=()=>{field.value=draft[key]};
+    el(key).oninput=()=>preview({...draft,name:"",[key]:el(key).value},key+"-picker");
+  }
+  function generate(seed,dark) {
+    const bg=tint(seed,dark?0:255,dark ? .87 : .91);
+    const accent=palette({bg,accent:seed}).accent;
+    preview({name:"",bg,accent},"generate");
+  }
+  el("generate").onclick=()=>generate(draft.accent,root.dataset.mode!=="dark");
+  el("random").onclick=()=>{
+    const hue=Math.random()*6;
+    const seed=color([0,4,2].map(offset=>234-173*Math.max(0,Math.min(1,(hue+offset)%6-1,5-(hue+offset)%6))));
+    generate(seed,Math.random()<.5);
+  };
+  el("save").onclick=()=>{
+    const name=el("name").value.trim();
+    if(!name || [...presets,...saved].some(t=>t.name===name)) {
+      el("info").textContent=name?"已有同名主题，请换个名称":"请填写主题名称";
+      el("name").focus();
+      return;
+    }
+    const theme={...draft,name};
+    saved.unshift(theme);
+    tiles(el("library"),saved);
+    preview(theme);
+    if(persist()) el("info").textContent="已保存「"+name+"」";
+  };
+  el("remove").onclick=()=>{
+    if(!confirm("删除主题「"+draft.name+"」？")) return;
+    saved=saved.filter(t=>t.name!==draft.name);
+    if(active.name===draft.name) active={...active,name:""};
+    tiles(el("library"),saved);
+    preview({...draft,name:""});
+    persist();
+  };
+  el("button").onclick=()=>{
+    tiles(el("library"),saved);
+    preview(active);
+    dialog.showModal();
+    dialog.scrollTop=0;
+  };
+  el("cancel").onclick=()=>dialog.close();
+  dialog.addEventListener("close",()=>render(active));
+  el("apply").onclick=()=>{
+    active=draft;
+    if(!persist()) warning(el("info").textContent);
+    dialog.close();
+    if(!reduceMotion.matches) {
+      const surface=document.querySelector(".shell");
+      surface.animate([{filter:"brightness(1.15)"},{filter:"brightness(1)"}],450);
+      enterBoard();
+    }
+  };
+  window.addEventListener("storage",event=>{
+    if(event.key===storageKey || event.key===null) {
+      restore();
+      if(dialog.open) {tiles(el("library"),saved); preview(draft);}
+    }
+  });
+  tiles(el("presets"),presets);
+  restore();
+})();
+</script>
+
 </body>
 </html>

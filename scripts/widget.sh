@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 app="dist/专注悬浮窗.app/Contents"
 mkdir -p "$app/MacOS" "$app/Resources"
 cp mac/Info.plist "$app/"
+cp mac/FocusGrid.icns "$app/Resources/"
 sed '/<\/body>/,$d' src/index.html > "$app/Resources/index.html"
 cat mac/widget.html >> "$app/Resources/index.html"
 build=$(mktemp -d)
