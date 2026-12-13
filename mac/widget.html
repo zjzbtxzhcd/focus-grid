@@ -9,7 +9,7 @@ html, body {
   -webkit-user-select: none;
 }
 body::before, body::after, .shell header, .focus .status-line, .focus-detail,
-.focus-info, .clock-label, .orb, .stream, .meter, #copy-board { display: none }
+.focus-info, .clock-label, .stream, .meter, .orb::before, #copy-board { display: none }
 .shell {
   padding: 0;
   height: 100vh;
@@ -55,25 +55,16 @@ body::before, body::after, .shell header, .focus .status-line, .focus-detail,
 }
 #focus::after { display: none }
 #focus .clock-set { position: relative; display: flex; align-items: center; gap: 7px; flex: none; padding: 0 }
-#focus .clock-set::before {
-  content: "";
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  background: conic-gradient(var(--accent) var(--amount,100%), var(--line) 0);
-  box-shadow: 0 0 9px color-mix(in srgb, var(--accent) 24%, transparent);
-}
-#focus .clock-set::after {
-  content: "";
-  position: absolute;
-  left: 2px;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 38% 30%, var(--accent) 0%, var(--surface) 57%, var(--bg) 100%);
-}
-#focus[data-mode=running] .clock-set::after { animation: breathe 3s ease-in-out infinite alternate }
-#focus[data-mode=paused] .clock-set::after { background: var(--surface) }
+#focus #indicator {display:grid; width:34px; height:34px; color:var(--accent); background:none; place-items:center}
+#focus #indicator:hover {background:var(--soft)}
+#clock.long {font-size:16px}
+#layout-form #paste {width:100%; margin-top:13px; color:var(--ink)}
+#layout-form .paste-info {font-size:12px; color:var(--muted); margin-top:6px}
+#task-form .dialog-head {margin:0 0 8px}
+#task-form .dialog-actions {margin:12px 0 0}
+#task-form .field input,#task-form .field select {padding:8px}
+#task-form #dictate {height:38px; background:var(--soft); color:var(--accent)}
+input[type=text],input:not([type]),textarea {-webkit-user-select:text;user-select:text}
 #clock {
   font: 600 19px/1 "Helvetica Neue", sans-serif;
   font-variant-numeric: tabular-nums;
@@ -167,24 +158,29 @@ dialog { max-height: calc(100vh - 10px) }
   to { opacity: 1; transform: none }
 }
 @keyframes settle-in { from { opacity: 0; transform: translateY(4px) } }
-@keyframes breathe { to { transform: scale(.76) } }
-@media (prefers-reduced-motion: reduce) { #focus .clock-set::after { animation: none } }
 </style>
 <script>
 const send = command => window.webkit.messageHandlers.widget.postMessage(command);
+$("indicator").setAttribute("data-mini","");
+$("dictate").hidden=false;
+$("dictate").onclick=()=>send("systemInput");
+document.addEventListener("focusin",event=>{
+  if(event.target.matches('input[type=text],input:not([type]),textarea'))send("focusText");
+});
 const board = $("board-title").closest("section");
 board.classList.add("board");
 $("focus").insertAdjacentHTML("beforeend", '<button id="fold"></button><button id="quit" title="退出悬浮窗" aria-label="退出悬浮窗">'+icon("close")+'</button>');
 $("layout-button").insertAdjacentHTML("beforebegin",
-  '<div class="widget-tools"><button id="paste" class="secondary" title="从剪贴板导入完整版的任务和计时">粘贴看板</button>'+
+  '<div class="widget-tools">'+
   '<label>透明度 <input type="range" id="opacity" min="15" max="90"></label></div>');
 document.querySelector(".widget-tools").append($("theme-button"));
-$("opacity").value=localStorage.getItem("transparency")||29;
+$("opacity").value=29;
+try {$("opacity").value=localStorage.getItem("transparency")||29} catch {}
 function applyOpacity(){
   document.documentElement.style.setProperty("--glass-alpha",1-$("opacity").value/100);
 }
 applyOpacity();
-$("opacity").oninput=()=>{applyOpacity();localStorage.setItem("transparency",$("opacity").value)};
+$("opacity").oninput=()=>{applyOpacity();try {localStorage.setItem("transparency",$("opacity").value)} catch {}};
 function fold(compact) {
   document.body.classList.toggle("folded", compact);
   $("fold").innerHTML=compact ? icon("grid") : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg>';
@@ -196,12 +192,21 @@ function fold(compact) {
 $("fold").onclick=()=>fold(!document.body.classList.contains("folded"));
 $("focus-title").onclick=$("fold").onclick;
 $("quit").onclick=()=>send("quit");
+$("layout-title").textContent="布局与导入";
+document.querySelector("#layout-form .dialog-actions").insertAdjacentHTML("beforebegin",
+  '<button id="paste" type="button" class="secondary">从完整版导入看板</button>'+
+  '<p class="paste-info">先在完整版点击「复制看板」。导入会替换这里的任务、布局和计时。</p>');
 $("paste").onclick=()=>send("paste");
 function importBoard(text) {
   try {
     const data=normalize(JSON.parse(text));
-    if(confirm("用复制的看板替换悬浮窗的任务和计时？"))update(current=>Object.assign(current,data));
-  } catch {warning("先在完整版点「复制看板」，再点「粘贴看板」。");setTimeout(()=>$("warning").hidden=true,3500)}
+    if(confirm("用复制的看板替换悬浮窗的任务、布局和计时？")) {
+      update(current=>Object.assign(current,data));
+      $("layout").close();
+    }
+  } catch {
+    document.querySelector(".paste-info").textContent="剪贴板里没有有效的看板，请先在完整版点右上角的复制图标。";
+  }
 }
 $("grid").addEventListener("click",event=>{if(event.target.closest("[data-start]"))fold(true)});
 document.addEventListener("keydown",e=>{

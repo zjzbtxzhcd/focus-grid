@@ -59,15 +59,31 @@ h1 {font-size:21px; font-weight:650; letter-spacing:.02em}
 .orb {position:relative; flex:none; width:clamp(132px,min(13vw,20vh),212px); aspect-ratio:1; display:grid; place-items:center; color:var(--accent)}
 .orb::before,.meter {position:absolute; inset:0; border-radius:50%; content:""; background:repeating-conic-gradient(currentColor 0 .62deg,transparent .62deg 3.6deg); -webkit-mask:radial-gradient(circle closest-side,transparent 90%,black 91% 99%,transparent);opacity:.22}
 .meter {opacity:.9; clip-path:inset(0 round 50%); background:conic-gradient(var(--accent) var(--amount,100%),transparent 0); -webkit-mask:radial-gradient(circle closest-side,transparent 97%,black 98% 99%,transparent)}
-.orb .sphere {width:84%; height:84%; overflow:visible; stroke:none; filter:drop-shadow(0 0 15px var(--soft))}
-.glow {animation:glimmer 4.5s ease-in-out infinite alternate; transform-origin:80px 80px}
-@keyframes glimmer {from {transform:rotate(-12deg); opacity:.3} to {transform:rotate(17deg); opacity:.9}}
-.waterline {transform:translateY(var(--drop,0%));transition:transform 1.1s ease}
-.wave {animation:flow 7s linear infinite}
-.back-wave {animation:flow 10s linear infinite reverse}
-@keyframes flow {to {transform:translateX(-160px)}}
-[data-mode=paused] .wave,[data-mode=paused] .back-wave {animation-play-state:paused}
-[data-mode=finished] .waterline {opacity:0}
+#indicator {border-radius:50%; transition:transform .2s ease}
+#indicator:hover {transform:scale(1.035)}
+#indicator:active {transform:scale(.94)}
+#focus #indicator .clock-art {width:84%; height:84%; color:var(--accent); fill:none; stroke:none; pointer-events:none}
+#indicator .glass-edge {stroke:currentColor; stroke-width:3}
+#indicator .sand-art, html[data-indicator=sand] #indicator .drop-art {display:none}
+html[data-indicator=sand] #indicator .sand-art {display:inline}
+#indicator .water-level {transform:translateY(calc(var(--drop,0%) * .94))}
+#indicator .sand-top {transform:translateY(calc(var(--drop,0%) * .36))}
+#indicator .sand-base {transform:translateY(calc(var(--drop,0%) * -.39))}
+#indicator .sand-stream {opacity:0}
+#focus[data-mode=running] #indicator .sand-stream {opacity:1}
+#focus[data-mode=finished] #indicator .water-level, #focus[data-mode=finished] #indicator .sand-top {opacity:0}
+@media (prefers-reduced-motion:no-preference) {
+  #indicator :is(.water-level,.sand-top,.sand-base) {transition:transform .8s ease}
+  #indicator :is(.crest,.swell) {animation:tide-slide 5s linear infinite}
+  #indicator .crest {animation-duration:7s; animation-direction:reverse}
+  #indicator .sand-stream {animation:sand-fall .57s linear infinite}
+  #focus:not([data-mode=running]) #indicator :is(.crest,.swell,.sand-stream) {animation-play-state:paused}
+}
+@keyframes tide-slide {to {transform:translateX(-120px)}}
+@keyframes sand-fall {to {stroke-dashoffset:-22}}
+#focus button#indicator[data-mini] .clock-art {width:100%;height:100%}
+#indicator[data-mini] .glass-edge {stroke-width:7}
+
 .stream {position:absolute; inset:0 0 0 auto; height:100%; width:67%; overflow:hidden; z-index:-1; pointer-events:none; mask-image:linear-gradient(90deg,transparent,#000 88%); opacity:.58}
 .stream svg {width:100%; height:100%; color:var(--accent); stroke-width:.72; animation:drift 12s ease-in-out infinite alternate; transform-origin:right center}
 @keyframes drift {to {transform:scaleY(.78) translateY(22px)}}
@@ -134,6 +150,29 @@ form {padding:23px}
 .field {gap:6px; min-width:0; font-size:13px; font-weight:550}
 .field input,.field select {font-size:15px; padding:10px 12px; background:var(--bg); width:100%; min-width:0; border:1px solid var(--line); border-radius:10px}
 .dialog-actions {justify-content:flex-end; margin-top:22px; flex-wrap:wrap}
+input,textarea {user-select:text; -webkit-user-select:text}
+.name-row,.plan-title,.plan-row,.plan-options,.plan-steps {display:flex; align-items:center; gap:8px; justify-content:space-between}
+.name-row input {flex:1}
+.plan {font-size:13px; font-weight:550; min-width:0}
+#plan-label {color:var(--accent); max-width:70%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums}
+.plan-row {margin:7px 0 9px}
+#task-time {margin:0; flex:1; min-width:0; accent-color:var(--accent); cursor:pointer; height:26px}
+.plan-row button,.plan-steps button {border:1px solid var(--line); border-radius:9px; background:var(--bg); height:30px}
+.plan-row button {width:30px; font-size:18px; font-weight:400}
+.plan-steps button {flex:1; font-size:12px; white-space:nowrap}
+.plan-steps button[aria-pressed=true],.plan button:enabled:hover {color:var(--accent); background:var(--soft); border-color:var(--rim)}
+.plan-options {font-size:12px; color:var(--muted); margin-top:8px}
+.plan-options label {display:flex; gap:5px; align-items:center; color:var(--ink); cursor:pointer}
+#use-plan {margin:0; accent-color:var(--accent)}
+.clock.long {font-size:clamp(44px,4.85vw,84px)}
+@media(max-width:480px) {
+  #task-form {padding:15px}
+  .plan-steps {gap:4px}
+  .plan-steps button {font-size:11px}
+  .field select {font-size:13px; padding-inline:6px}
+  #task-form .dialog-actions button {padding:0 9px}
+  .clock.long {font-size:clamp(32px,9.6vw,45px)}
+}
 .delete {margin-right:auto; background:transparent; border-color:transparent; color:var(--muted)}
 .delete:hover {color:var(--ink); text-decoration:underline}
 .pair {grid-template-columns:1fr 1fr; gap:12px}
@@ -219,53 +258,61 @@ form {padding:23px}
 <section class="focus" id="focus" aria-label="专注计时器">
   <div class="stream" aria-hidden="true"></div>
   <div class="clock-set">
-<div class="orb" aria-hidden="true">
-  <div class="meter"></div>
-  <svg class="sphere" viewBox="0 0 160 160">
-    <defs>
-      <radialGradient id="depth" cx=".36" cy=".22" r=".8">
-        <stop stop-color="currentColor" stop-opacity=".31"/>
-        <stop offset=".5" stop-color="#101b23" stop-opacity=".55"/>
-        <stop offset=".88" stop-color="currentColor" stop-opacity=".27"/>
-        <stop offset="1" stop-color="white" stop-opacity=".48"/>
-      </radialGradient>
-      <linearGradient id="pool" x2=".2" y2="1">
-        <stop stop-color="white"/><stop offset=".03" stop-color="currentColor"/>
-        <stop offset=".38" stop-color="currentColor" stop-opacity=".66"/>
-        <stop offset="1" stop-color="currentColor" stop-opacity=".26"/>
-      </linearGradient>
-      <radialGradient id="lens" cx=".54" cy=".36" r=".67">
-        <stop offset=".5" stop-color="#000" stop-opacity="0"/>
-        <stop offset=".78" stop-color="#00121c" stop-opacity=".36"/>
-        <stop offset=".91" stop-color="currentColor" stop-opacity=".25"/>
-        <stop offset="1" stop-color="#fff" stop-opacity=".8"/>
-      </radialGradient>
-      <linearGradient id="glint" x2=".85" y2=".7">
-        <stop stop-color="white" stop-opacity=".85"/>
-        <stop offset=".45" stop-color="white" stop-opacity=".12"/>
-        <stop offset=".89" stop-color="white" stop-opacity="0"/>
-      </linearGradient>
-      <clipPath id="globe"><circle cx="80" cy="80" r="78"/></clipPath>
-      <path id="tide" d="M0 19 Q40 4 80 19 T160 19 T240 19 T320 19 V180 H0Z"/>
-    </defs>
-    <circle cx="80" cy="80" r="79" fill="url(#depth)" stroke="currentColor" stroke-opacity=".62"/>
-    <g clip-path="url(#globe)">
-      <g class="waterline">
-        <g transform="translate(0 -5)"><use class="back-wave" href="#tide" fill="currentColor" opacity=".48"/></g>
-        <use class="wave" href="#tide" fill="url(#pool)"/>
+    <button class="orb" type="button" id="indicator">
+<span class="meter" aria-hidden="true"></span>
+<svg class="clock-art" viewBox="0 0 120 120" aria-hidden="true">
+  <defs>
+    <path id="drop-shape" d="M60 5C52 20 18 52 18 74a42 42 0 0 0 84 0C102 52 68 20 60 5Z"/>
+    <path id="sand-shape" d="M24 13C24 45 54 48 54 60S24 75 24 107H96C96 75 66 72 66 60S96 45 96 13Z"/>
+    <clipPath id="water-glass"><use href="#drop-shape"/></clipPath>
+    <clipPath id="sand-glass"><use href="#sand-shape"/></clipPath>
+    <clipPath id="sand-neck"><rect width="120" height="60"/></clipPath>
+    <linearGradient id="crystal">
+      <stop stop-color="currentColor" stop-opacity=".48"/>
+      <stop offset=".22" stop-color="white" stop-opacity=".48"/>
+      <stop offset=".56" stop-color="currentColor" stop-opacity=".08"/>
+      <stop offset="1" stop-color="currentColor" stop-opacity=".33"/>
+    </linearGradient>
+    <linearGradient id="liquid-fill" x2=".3" y2="1">
+      <stop stop-color="currentColor" stop-opacity=".6"/>
+      <stop offset=".12" stop-color="currentColor" stop-opacity=".9"/>
+      <stop offset=".7" stop-color="currentColor"/>
+      <stop offset="1" stop-color="currentColor" stop-opacity=".58"/>
+    </linearGradient>
+    <radialGradient id="water-glint" cx=".46" cy=".48" r=".54">
+      <stop offset=".36" stop-color="white" stop-opacity="0"/>
+      <stop offset=".78" stop-color="#00132f" stop-opacity=".28"/>
+      <stop offset=".94" stop-color="white" stop-opacity=".24"/>
+      <stop offset="1" stop-color="white" stop-opacity=".55"/>
+    </radialGradient>
+  </defs>
+  <g class="drop-art">
+    <use href="#drop-shape" fill="url(#crystal)"/>
+    <g clip-path="url(#water-glass)">
+      <g class="water-level">
+        <path class="crest" fill="currentColor" opacity=".48" d="M0 18q30 12 60 0t60 0t60 0t60 0v108H0Z"/>
+        <path class="swell" fill="url(#liquid-fill)" d="M0 21q30-12 60 0t60 0t60 0t60 0v108H0Z"/>
       </g>
-      <circle cx="80" cy="80" r="78" fill="url(#lens)"/>
-      <ellipse cx="58" cy="43" rx="56" ry="34" transform="rotate(-33 58 43)" fill="url(#glint)"/>
-      <path d="M14 53 A72 72 0 0 1 78 8" stroke="url(#glint)" stroke-width="3.2"/>
-      <g class="glow">
-        <path d="M24 112 Q46 159 101 146" stroke="currentColor" stroke-width="2" opacity=".72"/>
-        <path d="M12 93 Q18 136 62 149" stroke="white" stroke-width="1.5"/>
-        <path d="M88 11 Q120 10 139 43" stroke="white" opacity=".5"/>
-      </g>
-      <path d="M99 151 Q135 143 149 105" stroke="#fff" opacity=".56"/>
+      <use href="#drop-shape" fill="url(#water-glint)"/>
+      <path d="M50 34Q25 61 30 77" stroke="white" stroke-width="6" opacity=".88"/>
+      <path d="M36 92q8 12 24 13" stroke="white" stroke-width="3" opacity=".72"/>
+      <path d="M78 100q13-9 13-23" stroke="white" stroke-width="2.5" opacity=".52"/>
     </g>
-  </svg>
-</div>
+    <use class="glass-edge" href="#drop-shape"/>
+  </g>
+  <g class="sand-art">
+    <use href="#sand-shape" fill="url(#crystal)"/>
+    <g clip-path="url(#sand-glass)">
+      <g clip-path="url(#sand-neck)"><path class="sand-top" fill="currentColor" d="M23 21Q60 27 97 21V60H23Z"/></g>
+      <path class="sand-stream" d="M60 60v45" stroke="currentColor" stroke-width="4" stroke-dasharray="3 8"/>
+      <path class="sand-base" fill="currentColor" d="M20 126Q42 120 56 110Q60 107 64 110Q78 120 100 126v41H20Z"/>
+      <path stroke="white" stroke-width="4" opacity=".65" d="M33 17Q35 31 45 39M33 103Q35 89 45 81"/>
+    </g>
+    <use class="glass-edge" href="#sand-shape"/>
+    <path d="M20 10h80M20 110h80" stroke="currentColor" stroke-width="9"/>
+  </g>
+</svg>
+    </button>
   <output id="clock" class="clock" role="timer" aria-live="off">25:00</output>
   </div>
   <div class="focus-copy" role="status"><div class="status-line"><span class="led"></span><span id="status">准备就绪</span></div><h2 class="focus-title" id="focus-title">选择一项待办</h2><p class="focus-detail" id="detail">点击下方任务，开始 25 分钟专注。</p></div>
@@ -278,14 +325,48 @@ form {padding:23px}
 <dialog id="editor" aria-labelledby="editor-title"><form id="task-form">
 <div class="dialog-head"><h2 id="editor-title">编辑任务</h2><button type="button" class="icon-btn" data-close aria-label="关闭"><span data-icon="close"></span></button></div>
 <div class="fields">
-<label class="field">任务事项<input id="task-name" required maxlength="100" autocomplete="off" placeholder="要专注做什么？"></label>
-<label class="field">计划时间<input id="task-time" maxlength="40" autocomplete="off" placeholder="例如 09:00–09:30 或 周五下午"></label>
-<label class="field">紧急程度<input id="task-priority" list="priorities" maxlength="28" placeholder="选择或填写自定义标签" autocomplete="off"></label>
-<datalist id="priorities"><option value="重要且紧急"><option value="重要不紧急"><option value="紧急不重要"><option value="不重要不紧急"></datalist>
+<div class="field">
+  <label for="task-name">任务事项</label>
+  <div class="name-row">
+    <input id="task-name" required maxlength="100" autocomplete="off" placeholder="要专注做什么？">
+    <button id="dictate" class="secondary" type="button" hidden title="在 Mac 原生输入框里使用系统听写或语音输入法">语音输入</button>
+  </div>
+</div>
+<div class="plan">
+  <div class="plan-title">
+    <label for="task-time">计划时间</label>
+    <output id="plan-label" for="task-time"></output>
+  </div>
+  <div class="plan-row">
+    <button type="button" id="less-time" aria-label="减少 25 分钟">−</button>
+    <input id="task-time" type="range" min="25" max="2880" step="25" value="25">
+    <button type="button" id="more-time" aria-label="增加 25 分钟">+</button>
+  </div>
+  <div class="plan-steps">
+    <button type="button" data-minutes="25">25 分钟</button>
+    <button type="button" data-minutes="60">1 小时</button>
+    <button type="button" data-minutes="120">2 小时</button>
+    <button type="button" data-minutes="1440">1 天</button>
+    <button type="button" data-minutes="2880">2 天</button>
+  </div>
+  <div class="plan-options">
+    <span>每格 25 分钟</span>
+    <label><input id="use-plan" type="checkbox">按计划倒计时</label>
+  </div>
+</div>
+<div class="pair">
+<label class="field">紧急程度<select id="task-priority">
+  <option value="">未设置</option>
+  <option>重要且紧急</option><option>重要不紧急</option>
+  <option>紧急不重要</option><option>不重要不紧急</option>
+  <option value="custom">自定义…</option>
+</select></label>
 <label class="field">颜色标记<select id="task-color">
   <option value="">无标记</option><option value="#ff0000">正红</option>
   <option value="#ffff00">正黄</option><option value="#0000ff">正蓝</option>
 </select></label>
+</div>
+<label class="field" id="priority-field" hidden>自定义紧急程度<input id="priority-text" maxlength="28" placeholder="填写标签"></label>
 </div>
 <div class="dialog-actions"><button type="button" class="delete" id="delete">清空格子</button><button class="secondary" type="button" data-close>取消</button><button class="primary" type="submit">保存任务</button></div>
 </form></dialog>
@@ -297,6 +378,26 @@ form {padding:23px}
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
+const indicatorKey = "focus-grid.indicator";
+function setIndicator(kind) {
+  const sand=kind==="sand";
+  document.documentElement.dataset.indicator=sand?"sand":"drop";
+  const label=sand?"沙漏计时，点击切换水滴":"水滴计时，点击切换沙漏";
+  $("indicator").title=label;
+  $("indicator").setAttribute("aria-label",label);
+}
+let initialIndicator="drop";
+try {initialIndicator=localStorage.getItem(indicatorKey)} catch {}
+setIndicator(initialIndicator);
+$("indicator").onclick=()=>{
+  const next=document.documentElement.dataset.indicator==="drop"?"sand":"drop";
+  setIndicator(next);
+  if(!reduceMotion.matches) $("indicator").animate(
+    [{transform:"rotateY(88deg) scale(.85)"},{transform:"rotateY(0) scale(1)"}],
+    {duration:300,easing:"ease-out"}
+  );
+  try {localStorage.setItem(indicatorKey,next)} catch {}
+};
 const KEY = "focus-grid.v1";
 const SESSION = 25 * 60 * 1000;
 const markerColors = new Set(Array.from($("task-color").options, option => option.value));
@@ -328,11 +429,11 @@ function iconEl(name) {
 }
 function initialState() {
   const tasks=[
-    ["梳理今日计划","09:00","重要不紧急"], ["剪辑产品短片","09:30–11:00","重要且紧急","#ff0000"],
-    ["回复待办消息","11:00","紧急不重要","#ffff00"], ["阅读与摘记","午后","重要不紧急"],
-    ["整理工作资料","15:00","不重要不紧急"], ["准备例会提纲","16:00","重要且紧急"],
-    ["设计产品封面","17:00","重要不紧急"], ["复盘今日进度","18:30","重要不紧急"]
-  ].map(([name,time,priority,color=""])=>({name,time,priority,color}));
+    ["梳理今日计划",25,"重要不紧急"], ["剪辑产品短片",60,"重要且紧急","#ff0000"],
+    ["回复待办消息",25,"紧急不重要","#ffff00"], ["阅读与摘记",50,"重要不紧急"],
+    ["整理工作资料",25,"不重要不紧急"], ["准备例会提纲",50,"重要且紧急"],
+    ["设计产品封面",120,"重要不紧急"], ["复盘今日进度",25,"重要不紧急"]
+  ].map(([name,minutes,priority,color=""])=>({name,time:durationLabel(minutes),minutes,priority,color}));
   return {rows:3,cols:3,tasks,timer:null};
 }
 const dimension = n => Number.isInteger(n) && n>=1 && n<=16;
@@ -340,13 +441,37 @@ function markerColor(value) {
   const color = typeof value === "string" ? value.toLowerCase() : "";
   return markerColors.has(color) ? color : "";
 }
+const MAX_MINUTES=2880;
+function durationLabel(minutes) {
+  const parts=[];
+  if(minutes>=1440) parts.push(Math.floor(minutes/1440)+" 天");
+  if(minutes%1440>=60) parts.push(Math.floor(minutes%1440/60)+" 小时");
+  if(minutes%60) parts.push(minutes%60+" 分钟");
+  return parts.join(" ");
+}
 function normalize(raw) {
-  if (!raw || !dimension(raw.rows) || !dimension(raw.cols) || !Array.isArray(raw.tasks)) throw Error("Invalid board");
-  const tasks = raw.tasks.slice(0,256).map(task => task && typeof task.name==="string" && task.name.trim()
-    ? {name:task.name.slice(0,100),time:String(task.time||"").slice(0,40),priority:String(task.priority||"").slice(0,28),color:markerColor(task.color)} : null);
-  let timer = raw.timer;
-  if (!(timer && Number.isInteger(timer.index) && tasks[timer.index] && (timer.endAt===null || Number.isFinite(timer.endAt)) && Number.isFinite(timer.remaining) && timer.remaining>=0 && timer.remaining<=SESSION)) timer=null;
+  if(!raw || !dimension(raw.rows) || !dimension(raw.cols) || !Array.isArray(raw.tasks)) throw Error("Invalid board");
+  const tasks=raw.tasks.slice(0,256).map(task=>{
+    if(!task || typeof task.name!=="string" || !task.name.trim()) return null;
+    const minutes=Number.isInteger(task.minutes) && task.minutes>=25 && task.minutes<=MAX_MINUTES ? task.minutes : null;
+    return {
+      name:task.name.slice(0,100), priority:String(task.priority||"").slice(0,28), color:markerColor(task.color),
+      time:minutes?durationLabel(minutes):String(task.time||"").slice(0,40),
+      minutes, usePlan:!!minutes && task.usePlan===true
+    };
+  });
+  let timer=raw.timer;
+  const duration=timer?.duration??SESSION;
+  if(!timer || !Number.isInteger(timer.index) || !tasks[timer.index] ||
+     !(timer.endAt===null || Number.isFinite(timer.endAt)) ||
+     !Number.isInteger(duration) || duration<SESSION || duration>MAX_MINUTES*60000 ||
+     !Number.isFinite(timer.remaining) || timer.remaining<0 || timer.remaining>duration) timer=null;
   return {rows:raw.rows,cols:raw.cols,tasks,timer};
+}
+function newRound(data,index){
+  const task=data.tasks[index];
+  const duration=task.usePlan ? task.minutes*60000 : SESSION;
+  data.timer={index,duration,endAt:Date.now()+duration,remaining:duration};
 }
 function warning(message) { $("warning").textContent=message; $("warning").hidden=false; }
 let state = initialState();
@@ -366,7 +491,7 @@ function update(change) {
   render();
 }
 function remaining(timer) {
-  return timer.endAt===null?timer.remaining:Math.max(0,Math.min(SESSION,timer.endAt-Date.now()));
+  return timer.endAt===null?timer.remaining:Math.max(0,Math.min(timer.duration??SESSION,timer.endAt-Date.now()));
 }
 function mode() { return !state.timer?"idle":remaining(state.timer)===0?"finished":state.timer.endAt===null?"paused":"running"; }
 function paintGrid() {
@@ -431,11 +556,15 @@ function paintTimer(force=false) {
   const sec=Math.ceil(ms/1000);
   if(!force && current===lastMode && sec===lastSecond)return;
   lastSecond=sec;
-  const stamp=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
-  if($("clock").textContent!==stamp)$("clock").textContent=stamp;
+  const twoDigits=n=>String(n).padStart(2,"0");
+  const hours=Math.floor(sec/3600);
+  const stamp=(hours?twoDigits(hours)+":":"")+twoDigits(Math.floor(sec/60)%60)+":"+twoDigits(sec%60);
+  $("clock").textContent=stamp;
+  $("clock").classList.toggle("long",hours>0);
   document.title=timer?stamp+" · "+state.tasks[timer.index].name+" · 专注格子":"专注格子";
-  $("focus").style.setProperty("--drop", 90*(1-ms/SESSION)+"%");
-  $("focus").style.setProperty("--amount", 100*ms/SESSION+"%");
+  const ratio=ms/(timer?.duration??SESSION);
+  $("focus").style.setProperty("--drop",90*(1-ratio)+"%");
+  $("focus").style.setProperty("--amount",100*ratio+"%");
   if(!force && current===lastMode)return;
   if(!force)paintGrid();
   const task=timer && state.tasks[timer.index];
@@ -463,7 +592,7 @@ function startTimer(index) {
       if(data.timer.endAt===null)data.timer.endAt=Date.now()+data.timer.remaining;
       return;
     }
-    data.timer={index,endAt:Date.now()+SESSION,remaining:SESSION};
+    newRound(data,index);
   });
   if(switching && !reduceMotion.matches){
     document.querySelector(".orb").animate(
@@ -482,20 +611,66 @@ $("toggle").addEventListener("click",()=>{
     const t=data.timer;if(!t)return;
     const left=remaining(t);
     if(left>0 && t.endAt!==null){t.remaining=left;t.endAt=null;}
-    else {t.remaining=left||SESSION;t.endAt=Date.now()+t.remaining;}
+    else if(left>0)t.endAt=Date.now()+left;
+    else newRound(data,t.index);
   });
 });
 $("stop").addEventListener("click",()=>{update(data=>{data.timer=null;});$("layout-button").focus();});
-let editIndex=0;
+let editIndex=0, legacyTime=null;
+const slider=$("task-time");
+const priority=$("task-priority");
+function setMinutes(minutes,oldTime=null) {
+  legacyTime=oldTime;
+  // Keep exact hour/day presets as anchors for subsequent 25-minute steps.
+  slider.min=25+minutes%25;
+  slider.value=minutes;
+  const label=legacyTime===null ? durationLabel(minutes) : (legacyTime||"时间待定");
+  $("plan-label").textContent=label;
+  slider.setAttribute("aria-valuetext",label);
+  $("less-time").disabled=minutes-25<25;
+  $("more-time").disabled=minutes+25>MAX_MINUTES;
+  document.querySelectorAll("[data-minutes]").forEach(button=>{
+    button.setAttribute("aria-pressed",String(legacyTime===null && Number(button.dataset.minutes)===minutes));
+  });
+}
+slider.oninput=()=>setMinutes(slider.valueAsNumber);
+$("less-time").onclick=()=>setMinutes(slider.valueAsNumber-25);
+$("more-time").onclick=()=>setMinutes(slider.valueAsNumber+25);
+document.querySelectorAll("[data-minutes]").forEach(button=>{
+  button.onclick=()=>setMinutes(Number(button.dataset.minutes));
+});
+$("use-plan").onchange=()=>{
+  if($("use-plan").checked && legacyTime!==null)setMinutes(25);
+};
+function showPriority() {
+  const custom=priority.value==="custom";
+  $("priority-field").hidden=!custom;
+  $("priority-text").required=custom;
+}
+priority.onchange=()=>{
+  showPriority();
+  if(priority.value==="custom")$("priority-text").focus();
+};
+
 function openEditor(index) {
   editIndex=index;
   const task=state.tasks[index];
   $("editor-title").textContent=task?"编辑任务":"添加任务";
   $("task-name").value=task?.name||"";$("task-name").setCustomValidity("");
-  $("task-time").value=task?.time||"";$("task-priority").value=task?.priority||"";
+  setMinutes(task?.minutes||25,task && !task.minutes?task.time:null);
+  $("use-plan").checked=!!task?.usePlan;
+  const tag=task?.priority||"";
+  priority.value=tag;
+  const custom=priority.selectedIndex<0 || tag==="custom";
+  if(custom)priority.value="custom";
+  $("priority-text").value=custom?tag:"";
+  showPriority();
   $("task-color").value=task?.color||"";
   $("delete").hidden=!task;
-  $("editor").showModal();$("task-name").focus();
+  $("editor").showModal();
+  $("editor").scrollTop=0;
+  $("task-name").focus();
+  $("task-name").select();
 }
 $("grid").addEventListener("click",event=>{
   const edit=event.target.closest("[data-edit]"), start=event.target.closest("[data-start]");
@@ -509,7 +684,9 @@ function closeEditor() {
 $("task-form").addEventListener("submit",e=>{
   e.preventDefault();const name=$("task-name").value.trim();
   if(!name){$("task-name").setCustomValidity("请填写任务事项");$("task-name").reportValidity();return;}
-  const task={name,time:$("task-time").value.trim(),priority:$("task-priority").value.trim(),color:$("task-color").value};
+  const minutes=legacyTime===null?slider.valueAsNumber:null;
+  const task={name,minutes,time:legacyTime??durationLabel(minutes),usePlan:$("use-plan").checked,
+    priority:priority.value==="custom"?$("priority-text").value.trim():priority.value,color:$("task-color").value};
   update(data=>{data.tasks[editIndex]=task;});closeEditor();
 });
 $("delete").addEventListener("click",()=>{
@@ -529,6 +706,7 @@ $("layout-form").addEventListener("submit",e=>{
 });
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>b.closest("dialog").close()));
 window.addEventListener("storage",event=>{
+  if(event.key===indicatorKey)setIndicator(event.newValue);
   if(event.key!==KEY && event.key!==null)return;
   try {state=event.newValue?normalize(JSON.parse(event.newValue)):initialState();render();}catch{/* ignore malformed external writes */}
 });
