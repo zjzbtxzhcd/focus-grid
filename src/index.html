@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#193b35">
+<title>专注格子</title>
+<style>
+:root{color-scheme:light;--ink:#20352e;--muted:#5c6a62;--paper:#f8f8f3;--line:#d8ded4;--dark:#193b35;--mint:#d9f49c;--sans:"Instrument Sans","PingFang SC","Microsoft YaHei",sans-serif;--mono:"IBM Plex Mono","SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#eaf0e9 radial-gradient(ellipse at 8% 6%,#bfdcd6 0,transparent 49%);background-image:radial-gradient(ellipse at 5% 12%,#b9d9ce 0,transparent 45%),radial-gradient(ellipse at 95% 4%,#c8dce1 0,transparent 46%),radial-gradient(ellipse at 78% 88%,#eddbd0 0,transparent 48%),linear-gradient(140deg,#e5eee2,#f0f2eb);background-attachment:fixed;min-height:100vh;color:var(--ink);font:15px/1.55 var(--sans)}
+button,input{font:inherit}
+button{cursor:pointer;color:inherit}
+button:disabled{cursor:default;opacity:.45}
+button:focus-visible,input:focus-visible{outline:3px solid #168565;outline-offset:3px}
+[hidden]{display:none!important}
+.shell{width:min(1400px,100%);margin:0 auto;padding:0 clamp(18px,4.6vw,76px) 34px}
+header{min-height:82px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:center;gap:12px}
+h1,h2,h3,p{margin:0}
+h1{font-size:23px;letter-spacing:-.05em;font-weight:720}
+.mark{width:31px;height:31px;display:grid;grid-template-columns:repeat(2,1fr);gap:3px;transform:rotate(-4deg)}
+.mark i{background:#244e41;border-radius:3px}
+.mark i:nth-child(2){background:#a1c858;border-radius:3px 8px 3px 3px}
+.date{font-size:13px;color:var(--muted);font-weight:550;letter-spacing:.04em}
+svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+.focus{position:relative;display:grid;grid-template-columns:minmax(266px, 1fr) minmax(170px,1.6fr) auto;align-items:center;gap:clamp(16px,3.6vw,62px);min-height:166px;padding:22px clamp(20px,3.2vw,52px) 28px;border:1px solid #ffffff8c;border-radius:25px;background:radial-gradient(ellipse at 17% 0%,#557c72ba,transparent 58%),linear-gradient(117deg,#244b40f0,#183e3bea);box-shadow:inset 0 1px 0 #ffffff38,0 10px 28px #254e381c;color:#fafcf5;overflow:hidden}
+.focus::after{content:"";position:absolute;bottom:0;left:0;width:100%;height:6px;background:repeating-linear-gradient(to right,#638274 0 1px,transparent 1px 9px)}
+.focus::before{content:"";position:absolute;bottom:0;left:0;width:var(--progress,0%);height:6px;background:#c7e481;transition:width .4s linear}
+.clock-set{display:flex;align-items:center;gap:clamp(12px,2vw,28px)}
+.vessel{position:relative;flex:none;width:48px;height:84px;overflow:hidden;border:1.5px solid #eafff3a6;border-radius:14px 14px 19px 19px;background:linear-gradient(90deg,#e7f4e31c,#e7f4e309 25% 70%,#e7f4e352);box-shadow:inset 0 0 0 3px #e4f8e514,0 4px 8px #092b2436}
+.vessel::before,.liquid::before{content:"";position:absolute;left:-5%;width:110%;height:9px;border-radius:50%;transform:rotate(-5deg)}
+.vessel::before{top:-4px;height:8px;border-bottom:1px solid #edffeed9}
+.vessel::after{content:"";position:absolute;inset:9px 7px 8px auto;width:8px;background:repeating-linear-gradient(to bottom,#eafff2ad 0 1px,transparent 1px 10px)}
+.liquid{position:absolute;bottom:2px;left:2px;right:2px;height:var(--water,80%);border-radius:1px 1px 15px 15px;background:linear-gradient(90deg,#93d8ab,#bfefa9 60%,#8ccc9a);box-shadow:inset 0 -4px 7px #416d5747;transition:height .6s linear}
+.liquid::before{top:-3px;background:#d9f6c1;box-shadow:inset 0 -1px 0 #a4d59c}
+.focus[data-mode=running] .liquid::before{animation:tide 3s ease-in-out infinite alternate}
+.focus[data-mode=finished] .liquid{opacity:0}
+@keyframes tide{to{transform:rotate(6deg)}}
+@supports (backdrop-filter:blur(12px)){.focus,.layout-btn,dialog{backdrop-filter:blur(16px)}.grid:not(.compact) .card{backdrop-filter:blur(9px)}}
+.clock-label{display:flex;align-items:center;gap:7px;color:#c8d9c8;font-size:12px;font-weight:600;letter-spacing:.1em}
+.clock-label svg{width:16px;height:16px}
+.clock{display:block;margin-top:3px;color:#d7f6a2;font:530 clamp(54px,6vw,92px)/1 var(--mono);letter-spacing:-.085em;font-variant-numeric:tabular-nums}
+.focus-copy{padding-left:clamp(12px,3vw,40px);border-left:1px solid #466158}
+.status-line{display:flex;align-items:center;gap:8px;color:#d4dfce;font-size:12px}
+.led{width:8px;height:8px;background:#b8c6ba;border-radius:100%}
+.focus[data-mode=running] .led,.focus[data-mode=finished] .led{background:#d3fa90;box-shadow:0 0 0 3px #c5ed8620}
+.focus-title{font-size:clamp(21px,2.4vw,32px);line-height:1.35;letter-spacing:-.04em;margin:6px 0 3px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.focus-detail{font-size:13px;color:#c2d1c4;overflow-wrap:anywhere}
+.actions{display:flex;align-items:center;gap:8px}
+.focus-ctl,.layout-btn,.secondary,.primary,.delete{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:7px 13px;border:1px solid var(--line);border-radius:12px;background:transparent;font-size:14px;font-weight:600}
+.focus-ctl{border-color:#647e70;color:#e9f7e1;white-space:nowrap}
+.focus-ctl:hover{background:#315448}
+.focus-ctl.square{padding:8px 10px}
+.board-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:28px 0 14px}
+.board-head h2{font-size:22px;letter-spacing:-.05em}
+.board-head h2 span{margin-left:10px;font:500 13px var(--mono);color:var(--muted);letter-spacing:0}
+.layout-btn{background:#ffffff88;box-shadow:inset 0 1px 0 #fffc;min-height:35px;font-size:13px;border-color:#ffffffbb;border-radius:12px}
+.layout-btn:hover,.secondary:hover{background:#eaf0e5}
+.board-scroll{overflow-x:auto;padding:4px;margin:-4px}
+.grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));min-width:var(--min-width);gap:12px}
+.card{position:relative;min-width:0;isolation:isolate;border:1px solid #ffffffb0;border-radius:20px;background:linear-gradient(133deg,#ffffff5c,transparent 60%),var(--tint);box-shadow:inset 0 1px 1px #ffffffe0,0 3px 12px #35513e0a;transition:box-shadow .16s,transform .16s}
+.card:hover{box-shadow:0 4px 12px #20332a0e;transform:translateY(-1px)}
+.card.active{outline:2px solid #305644;outline-offset:-2px}
+.card-start{width:100%;min-height:124px;display:flex;flex-direction:column;align-items:stretch;text-align:left;background:none;border:none;border-radius:inherit;padding:14px 17px 15px}
+.card-meta{display:flex;align-items:center;gap:7px;min-height:23px;padding-right:31px;font-size:11.5px;letter-spacing:.035em;color:#405147}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--swatch);box-shadow:inset 0 0 0 1px #0002;flex:none}
+.card-title{font-size:clamp(16px,1.5vw,21px);font-weight:670;letter-spacing:-.035em;line-height:1.4;margin:7px 0 12px;overflow-wrap:anywhere}
+.card-foot{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-top:auto;font-size:12px;color:#46584d}
+.card-time{display:inline-flex;align-items:center;gap:5px;min-width:0}
+.card-time span,.card-meta span:last-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.card-time svg{width:13px;height:13px}
+.play-dot{display:grid;place-items:center;width:23px;height:23px;flex:none;border-radius:50%;background:#ffffff68;color:#435d4d}
+.card:hover .play-dot,.active .play-dot{background:#305644;color:white}
+.card .edit{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:33px;height:33px;background:transparent;color:#53675a;border:0;border-radius:9px}
+.card .edit:hover{background:#ffffffa8;color:#1e3c2c}
+.blank{display:flex;align-items:center;justify-content:center;gap:7px;min-height:124px;width:100%;border:1px dashed #acbfb4;border-radius:20px;background:#f5fbf540;color:#526758;font-size:14px}
+.blank:hover{background:#edf1e7;color:var(--ink)}
+.compact .card-start{min-height:127px;padding:12px}
+.compact .card-title{font-size:17px}
+.compact .card-meta{font-size:11px}
+.hint{font-size:13px;color:var(--muted)}
+dialog{width:min(430px,calc(100vw - 28px));max-height:calc(100dvh - 32px);border:1px solid #d6ded3;border-radius:22px;background:#f4f8f2f5;color:var(--ink);padding:0;box-shadow:inset 0 1px 0 #fff,0 24px 80px #132c2938}
+dialog::backdrop{background:#152c275e}
+form{padding:22px}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.dialog-head h2{font-size:21px}
+.icon-btn{display:grid;place-items:center;width:34px;height:34px;border:none;border-radius:7px;background:transparent}
+.icon-btn:hover{background:#e4eae1}
+.fields{display:grid;gap:13px}
+.field{display:grid;gap:5px;min-width:0;font-size:13px;font-weight:600}
+.field input{width:100%;min-width:0;background:#fff;border:1px solid #b9c7bb;border-radius:7px;padding:9px 10px;color:var(--ink);font-size:15px}
+.field input[type=color]{padding:3px;width:45px;height:32px;border:1px solid #b9c7bb}
+.dialog-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:21px;flex-wrap:wrap}
+.primary{background:var(--dark);color:#fff;border-color:var(--dark)}
+.primary:hover{background:#28573f}
+.delete{color:#934534;margin-right:auto;border-color:transparent}
+.delete:hover{background:#f6e9e3}
+.swatches{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.swatch{width:25px;height:25px;border-radius:50%;border:1px solid #0002;box-shadow:inset 0 0 0 2px #ffffff55}
+.swatch[aria-pressed=true]{outline:2px solid #365644;outline-offset:2px}
+.pair{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:12px}
+.presets{display:flex;gap:8px;margin-bottom:16px}
+.preset[aria-pressed=true]{background:#e3edd6;border-color:#799568}
+.storage-warning{padding:8px 12px;background:#fff0d5;color:#5a4226;font-size:14px;margin-bottom:12px;border-radius:6px}
+@media(min-width:1250px){.card-start,.blank{min-height:145px}}
+@media(max-width:850px){.focus{grid-template-columns:auto 1fr;column-gap:20px}.actions:not([hidden]){grid-column:2;padding-left:clamp(12px,3vw,40px)}.focus:has(.actions:not([hidden])){row-gap:10px}.focus:has(.actions:not([hidden])) .clock-set{grid-row:span 2}.card-start{padding:12px}}
+@media(max-width:570px){header{min-height:66px}.date{font-size:11px}.focus{grid-template-columns:1fr;gap:14px;padding:19px 20px 24px}.clock{font-size:63px}.vessel{width:36px;height:67px}.focus-copy{border:0;padding:0}.focus .actions:not([hidden]){grid-column:1;padding:0}.focus:has(.actions:not([hidden])) .clock-set{grid-row:auto}.board-head{margin-top:19px}.grid{gap:9px}.board-head h2{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><h1>专注格子</h1></div><time class="date" id="date"></time></header>
+<div id="warning" class="storage-warning" role="alert" hidden></div>
+<main>
+<section class="focus" id="focus" aria-label="专注计时器">
+  <div class="clock-set"><div class="vessel" aria-hidden="true"><i class="liquid"></i></div><div><div class="clock-label"><span data-icon="timer"></span>专注倒计时</div><output id="clock" class="clock" role="timer" aria-live="off">25:00</output></div></div>
+  <div class="focus-copy" role="status"><div class="status-line"><span class="led"></span><span id="status">准备就绪</span></div><h2 class="focus-title" id="focus-title">选择一项待办</h2><p class="focus-detail" id="detail">点击下方任务，开始 25 分钟专注。</p></div>
+  <div class="actions" id="actions" hidden><button class="focus-ctl" id="toggle"></button><button class="focus-ctl square" aria-label="结束本轮" title="结束本轮" id="stop"><span data-icon="stop"></span></button></div>
+</section>
+<section aria-labelledby="board-title"><div class="board-head"><h2 id="board-title">我的待办<span id="count"></span></h2><button class="layout-btn" id="layout-button"><span data-icon="grid"></span>布局 <span id="layout-size">3 × 3</span></button></div>
+<div class="board-scroll"><div id="grid" class="grid"></div></div></section>
+</main>
+</div>
+<dialog id="editor" aria-labelledby="editor-title"><form id="task-form">
+<div class="dialog-head"><h2 id="editor-title">编辑任务</h2><button type="button" class="icon-btn" data-close aria-label="关闭"><span data-icon="close"></span></button></div>
+<div class="fields">
+<label class="field">任务事项<input id="task-name" required maxlength="100" autocomplete="off" placeholder="要专注做什么？"></label>
+<label class="field">计划时间<input id="task-time" maxlength="40" autocomplete="off" placeholder="例如 09:00–09:30 或 周五下午"></label>
+<label class="field">紧急程度<input id="task-priority" list="priorities" maxlength="28" placeholder="选择或填写自定义标签" autocomplete="off"></label>
+<datalist id="priorities"><option value="重要且紧急"><option value="重要不紧急"><option value="紧急不重要"><option value="不重要不紧急"></datalist>
+<div class="field"><label for="task-color">卡片颜色</label><div class="swatches" id="swatches"><input id="task-color" type="color" aria-label="自选颜色"></div></div>
+</div>
+<div class="dialog-actions"><button type="button" class="delete" id="delete">清空格子</button><button class="secondary" type="button" data-close>取消</button><button class="primary" type="submit">保存任务</button></div>
+</form></dialog>
+<dialog id="layout" aria-labelledby="layout-title"><form id="layout-form"><div class="dialog-head"><h2 id="layout-title">网格布局</h2><button type="button" class="icon-btn" data-close aria-label="关闭"><span data-icon="close"></span></button></div>
+<div class="presets"><button class="secondary preset" data-preset="3,3" type="button">3 × 3</button><button class="secondary preset" data-preset="2,8" type="button">2 × 8</button></div>
+<div class="fields"><div class="pair"><label class="field">行数<input id="rows" required type="number" min="1" max="16" step="1"></label><label class="field">列数<input id="cols" required type="number" min="1" max="16" step="1"></label></div><p class="hint">行列各支持 1–16。缩小布局后，隐藏的格子会保留，扩大即可找回。</p></div>
+<div class="dialog-actions"><button class="secondary" type="button" data-close>取消</button><button class="primary" type="submit">应用布局</button></div>
+</form></dialog>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const KEY = "focus-grid.v1";
+const SESSION = 25 * 60 * 1000;
+const PALETTE = [
+  ["鼠尾草绿","#8bad78"],["杏橙","#df9b61"],["雾蓝","#84a8c3"],
+  ["暖黄","#d5b75f"],["藕紫","#af97b9"],["珊瑚粉","#ce948d"]
+];
+const glyphs = {
+  timer:'<circle cx="12" cy="14" r="8"/><path d="M12 14V9m-3-7h6m3 4 2-2"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/>',
+  play:'<path d="m8 5 10 7-10 7z" fill="currentColor" stroke="none"/>',
+  pause:'<path d="M9 5v14m6-14v14" stroke-width="3"/>',
+  stop:'<rect x="6" y="6" width="12" height="12" rx="1.5"/>',
+  time:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',
+  edit:'<path d="m14.5 5.5 4 4M4 20l4.5-1 12-12a2 2 0 0 0-4-4l-12 12z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',
+  check:'<path d="m4 12 5 5L20 6"/>'
+};
+const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true">'+glyphs[name]+'</svg>';
+document.querySelectorAll("[data-icon]").forEach(node => { node.innerHTML=icon(node.dataset.icon); });
+function element(tag, name, value) {
+  const node = document.createElement(tag);
+  if (name) node.className = name;
+  if (value !== undefined) node.textContent = value;
+  return node;
+}
+function iconEl(name) {
+  const template=document.createElement("template");
+  template.innerHTML=icon(name);
+  return template.content.firstElementChild;
+}
+function initialState() {
+  const tasks=[
+    ["梳理今日计划","09:00","重要不紧急",0], ["推进重点项目","09:30–11:00","重要且紧急",1],
+    ["回复待办消息","11:00","紧急不重要",2], ["阅读与摘记","午后","重要不紧急",3],
+    ["整理工作资料","15:00","不重要不紧急",4], ["准备例会提纲","16:00","重要且紧急",5]
+  ].map(([name,time,priority,color])=>({name,time,priority,color:PALETTE[color][1]}));
+  return {rows:3,cols:3,tasks,timer:null};
+}
+const dimension = n => Number.isInteger(n) && n>=1 && n<=16;
+const goodColor = c => typeof c==="string" && /^#[a-f0-9]{6}$/i.test(c);
+function normalize(raw) {
+  if (!raw || !dimension(raw.rows) || !dimension(raw.cols) || !Array.isArray(raw.tasks)) throw Error("Invalid board");
+  const tasks = raw.tasks.slice(0,256).map(task => task && typeof task.name==="string" && task.name.trim()
+    ? {name:task.name.slice(0,100),time:String(task.time||"").slice(0,40),priority:String(task.priority||"").slice(0,28),color:goodColor(task.color)?task.color:PALETTE[0][1]} : null);
+  let timer = raw.timer;
+  if (!(timer && Number.isInteger(timer.index) && tasks[timer.index] && (timer.endAt===null || Number.isFinite(timer.endAt)) && Number.isFinite(timer.remaining) && timer.remaining>=0 && timer.remaining<=SESSION)) timer=null;
+  return {rows:raw.rows,cols:raw.cols,tasks,timer};
+}
+function warning(message) { $("warning").textContent=message; $("warning").hidden=false; }
+let state = initialState();
+let storageOK=true;
+try {
+  const stored=localStorage.getItem(KEY);
+  if(stored!==null) state=normalize(JSON.parse(stored));
+} catch { warning("当前数据无法读取。请检查浏览器的本地存储设置。"); }
+function update(change) {
+  // Read the most recent snapshot before editing one field in another open window.
+  if(storageOK) {
+    try { const stored=localStorage.getItem(KEY); if(stored) state=normalize(JSON.parse(stored)); } catch { /* retain in-memory state */ }
+  }
+  change(state);
+  try { localStorage.setItem(KEY,JSON.stringify(state)); storageOK=true; }
+  catch { storageOK=false; warning("本窗口可以继续使用。浏览器无法保存更改，关闭后可能丢失。"); }
+  render();
+}
+function mix(color, base, amount) {
+  const channels=[1,3,5].map(i=>Math.round(parseInt(color.slice(i,i+2),16)*amount+parseInt(base.slice(i,i+2),16)*(1-amount)));
+  return "rgba("+channels.join(",")+",.79)";
+}
+function remaining(timer) {
+  return timer.endAt===null?timer.remaining:Math.max(0,Math.min(SESSION,timer.endAt-Date.now()));
+}
+function mode() { return !state.timer?"idle":remaining(state.timer)===0?"finished":state.timer.endAt===null?"paused":"running"; }
+function paintGrid() {
+  const grid=$("grid"), priorFocus=document.activeElement;
+  const restore=priorFocus?.dataset?.edit!==undefined?'[data-edit="'+priorFocus.dataset.edit+'"]':priorFocus?.dataset?.start!==undefined?'[data-start="'+priorFocus.dataset.start+'"]':null;
+  const total=state.rows*state.cols;
+  grid.style.setProperty("--cols",state.cols);
+  grid.style.setProperty("--min-width",(state.cols*140+(state.cols-1)*12)+"px");
+  grid.classList.toggle("compact",state.cols>=5);
+  const fragment=document.createDocumentFragment();
+  for(let i=0;i<total;i++) {
+    const task=state.tasks[i];
+    if(!task) {
+      const add=element("button","blank"); add.dataset.edit=i;
+      add.setAttribute("aria-label","在第 "+(i+1)+" 格添加任务");
+      add.append(iconEl("plus"),document.createTextNode("添加任务"));fragment.append(add);continue;
+    }
+    const active=state.timer?.index===i && mode()!=="finished";
+    const card=element("div","card"+(active?" active":""));
+    card.style.setProperty("--swatch",task.color);
+    card.style.setProperty("--tint",mix(task.color,"#fcfcf4",.29));
+    const start=element("button","card-start");start.dataset.start=i;
+    start.setAttribute("aria-label",(active?"当前任务，":"开始专注，")+task.name);
+    const meta=element("span","card-meta");meta.append(element("span","dot"),element("span","",task.priority||"待办"));
+    const title=element("span","card-title",task.name);
+    const foot=element("span","card-foot"),time=element("span","card-time");
+    time.append(iconEl("time"),element("span","",task.time||"时间待定"));
+    const play=element("span","play-dot");play.append(iconEl(active && mode()==="running"?"timer":"play"));
+    foot.append(time,play);start.append(meta,title,foot);
+    const edit=element("button","edit");edit.dataset.edit=i;
+    edit.title="编辑任务";edit.setAttribute("aria-label","编辑，"+task.name);edit.append(iconEl("edit"));
+    card.append(start,edit);fragment.append(card);
+  }
+  grid.replaceChildren(fragment);
+  if(restore) grid.querySelector(restore)?.focus({preventScroll:true});
+  $("count").textContent=state.tasks.slice(0,total).filter(Boolean).length+" 项";
+  $("layout-size").textContent=state.rows+" × "+state.cols;
+}
+let lastMode="",lastFinished=null,audio=null;
+function enableSound() {
+  try {
+    const AudioClass=window.AudioContext||window.webkitAudioContext;
+    if(AudioClass && !audio) audio=new AudioClass();
+    if(audio?.state==="suspended") audio.resume().catch(()=>{});
+  } catch { /* visual completion is always available */ }
+}
+function chime() {
+  if(audio?.state!=="running")return;
+  for(const [delay,hz] of [[0,660],[.2,880]]) {
+    const oscillator=audio.createOscillator(), gain=audio.createGain(), start=audio.currentTime+delay;
+    oscillator.frequency.value=hz;gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.09,start+.02);gain.gain.exponentialRampToValueAtTime(.0001,start+.34);
+    oscillator.connect(gain);gain.connect(audio.destination);oscillator.start(start);oscillator.stop(start+.36);
+  }
+}
+function paintTimer(force=false) {
+  const timer=state.timer, current=mode(),ms=timer?remaining(timer):SESSION;
+  const sec=Math.ceil(ms/1000),stamp=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
+  if($("clock").textContent!==stamp)$("clock").textContent=stamp;
+  document.title=timer?stamp+" · "+state.tasks[timer.index].name+" · 专注格子":"专注格子";
+  $("focus").style.setProperty("--water",(82*ms/SESSION)+"%");
+  $("focus").style.setProperty("--progress",(100*(1-ms/SESSION))+"%");
+  if(!force && current===lastMode)return;
+  if(!force)paintGrid();
+  const task=timer && state.tasks[timer.index];
+  $("focus").dataset.mode=current;
+  $("status").textContent=({idle:"准备就绪",running:"正在专注",paused:"已暂停",finished:"本轮已完成"})[current];
+  $("focus-title").textContent=task?task.name:"选择一项待办";
+  $("detail").textContent=({idle:"点击下方任务，开始 25 分钟专注。",running:"点击其他任务，即可切换并重新计时。",paused:"可以继续这一轮，或点击其他任务。",finished:"25 分钟已到。可以休息一下，或再选一项待办。"})[current];
+  $("actions").hidden=!timer;
+  $("toggle").innerHTML=icon(current==="running"?"pause":"play");
+  $("toggle").append(document.createTextNode(current==="running"?"暂停":current==="finished"?"再来一轮":"继续"));
+  if(current==="finished" && lastMode==="running" && lastFinished!==timer.endAt) {lastFinished=timer.endAt;chime();}
+  lastMode=current;
+}
+function render() {paintGrid();paintTimer(true);}
+function startTimer(index) {
+  enableSound();
+  update(data=>{
+    if(!data.tasks[index])return;
+    if(data.timer?.index===index && remaining(data.timer)>0) {
+      if(data.timer.endAt===null)data.timer.endAt=Date.now()+data.timer.remaining;
+      return;
+    }
+    data.timer={index,endAt:Date.now()+SESSION,remaining:SESSION};
+  });
+}
+$("toggle").addEventListener("click",()=>{
+  enableSound();
+  update(data=>{
+    const t=data.timer;if(!t)return;
+    const left=remaining(t);
+    if(left>0 && t.endAt!==null){t.remaining=left;t.endAt=null;}
+    else {t.remaining=left||SESSION;t.endAt=Date.now()+t.remaining;}
+  });
+});
+$("stop").addEventListener("click",()=>{update(data=>{data.timer=null;});$("layout-button").focus();});
+let editIndex=0;
+function openEditor(index) {
+  editIndex=index;
+  const task=state.tasks[index];
+  $("editor-title").textContent=task?"编辑任务":"添加任务";
+  $("task-name").value=task?.name||"";$("task-name").setCustomValidity("");
+  $("task-time").value=task?.time||"";$("task-priority").value=task?.priority||"";
+  $("task-color").value=task?.color||PALETTE[index%PALETTE.length][1];paintSwatches();
+  $("delete").hidden=!task;
+  $("editor").showModal();$("task-name").focus();
+}
+$("grid").addEventListener("click",event=>{
+  const edit=event.target.closest("[data-edit]"), start=event.target.closest("[data-start]");
+  if(edit)openEditor(Number(edit.dataset.edit));
+  else if(start)startTimer(Number(start.dataset.start));
+});
+for(const [name,hex] of PALETTE){
+  const b=element("button","swatch");b.type="button";b.dataset.color=hex;b.style.background=hex;b.title=name;b.setAttribute("aria-label",name);
+  b.addEventListener("click",()=>{$("task-color").value=hex;paintSwatches();});
+  $("swatches").insertBefore(b,$("task-color"));
+}
+function paintSwatches(){document.querySelectorAll(".swatch").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.color===$("task-color").value.toLowerCase())));}
+$("task-color").addEventListener("input",paintSwatches);
+$("task-name").addEventListener("input",()=>{$("task-name").setCustomValidity("");});
+function closeEditor() {
+  $("editor").close();const btn=$("grid").querySelector('[data-edit="'+editIndex+'"]');(btn||$("layout-button")).focus({preventScroll:true});
+}
+$("task-form").addEventListener("submit",e=>{
+  e.preventDefault();const name=$("task-name").value.trim();
+  if(!name){$("task-name").setCustomValidity("请填写任务事项");$("task-name").reportValidity();return;}
+  const task={name,time:$("task-time").value.trim(),priority:$("task-priority").value.trim(),color:$("task-color").value};
+  update(data=>{data.tasks[editIndex]=task;});closeEditor();
+});
+$("delete").addEventListener("click",()=>{
+  if(!window.confirm("清空这个格子的任务？"))return;
+  update(data=>{data.tasks[editIndex]=null;if(data.timer?.index===editIndex)data.timer=null;});closeEditor();
+});
+function paintPresets(){document.querySelectorAll(".preset").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.preset===[$("rows").value,$("cols").value].join(","))));}
+$("layout-button").addEventListener("click",()=>{
+  $("rows").value=state.rows;$("cols").value=state.cols;paintPresets();$("layout").showModal();
+});
+document.querySelectorAll(".preset").forEach(b=>b.addEventListener("click",()=>{[$("rows").value,$("cols").value]=b.dataset.preset.split(",");paintPresets();}));
+$("layout-form").addEventListener("input",paintPresets);
+$("layout-form").addEventListener("submit",e=>{
+  e.preventDefault();const r=$("rows").valueAsNumber,c=$("cols").valueAsNumber;
+  if(!dimension(r)||!dimension(c))return;
+  update(data=>{data.rows=r;data.cols=c;});$("layout").close();
+});
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>b.closest("dialog").close()));
+window.addEventListener("storage",event=>{
+  if(event.key!==KEY && event.key!==null)return;
+  try {state=event.newValue?normalize(JSON.parse(event.newValue)):initialState();render();}catch{/* ignore malformed external writes */}
+});
+function paintDate(){const now=new Date();$("date").textContent=new Intl.DateTimeFormat("zh-CN",{month:"long",day:"numeric",weekday:"long"}).format(now);}
+paintDate();render();
+setInterval(()=>paintTimer(),250);setInterval(paintDate,60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){paintTimer();paintDate();}});
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+name: Verify Windows launcher and publish downloads
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Launch from a desktop-style path, then launch again to check updates
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP '桌面 & Tasks'
+          New-Item -Type Directory $dir | Out-Null
+          Copy-Item dist/FocusGrid.cmd $dir
+          $page = Join-Path $env:LOCALAPPDATA 'FocusGrid/index.html'
+          $expected = (Get-FileHash src/index.html).Hash
+          Push-Location $dir
+          foreach ($attempt in 1..2) {
+            cmd /d /c 'FocusGrid.cmd < NUL'
+            if ($LASTEXITCODE -ne 0 -or (Get-FileHash $page).Hash -ne $expected) {
+              throw "Windows launch $attempt failed"
+            }
+          }
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish the standalone downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/FocusGrid.cmd dist/FocusGrid-macOS.zip --verify-tag --title "专注格子 $GITHUB_REF_NAME" --notes 'Windows 下载 .cmd 到桌面后双击。macOS 下载 ZIP，解压后双击 FocusGrid.command。'
