@@ -11,6 +11,8 @@
 | Windows 10 / 11 | [FocusGrid.cmd](https://github.com/zjzbtxzhcd/focus-grid/releases/latest/download/FocusGrid.cmd) | 保存到桌面，双击打开。 |
 | macOS | [FocusGrid-macOS.zip](https://github.com/zjzbtxzhcd/focus-grid/releases/latest/download/FocusGrid-macOS.zip) | 解压，将 `FocusGrid.command` 放到桌面，双击打开。 |
 
+也可以从仓库的 [`dist/`](dist) 目录选择文件，点击 **Download raw file** 下载。
+
 两个启动文件都内含完整页面，可以离线使用。Windows 优先用 Edge，macOS 优先用 Chrome，以独立窗口显示看板。如果电脑上只有默认浏览器，启动器会在其中打开页面。
 
 ## 怎么用
